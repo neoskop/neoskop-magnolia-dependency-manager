@@ -10,6 +10,9 @@ import info.magnolia.dam.api.AssetProviderRegistry;
 import info.magnolia.dam.api.ItemKey;
 import info.magnolia.dam.jcr.JcrAsset;
 import info.magnolia.jcr.util.NodeTypes;
+import info.magnolia.ui.api.location.LocationController;
+import info.magnolia.ui.contentapp.detail.DetailLocation;
+import info.magnolia.ui.contentapp.detail.DetailView;
 import org.apache.commons.lang.StringUtils;
 
 import javax.inject.Inject;
@@ -21,17 +24,19 @@ import java.util.stream.Collectors;
 
 public class OrphanedAssetsPresenter implements OrphanedAssetsView.Listener {
 	private OrphanedAssetsView view;
-	private ContentDependencyService contentDependencyService;
+	private final ContentDependencyService contentDependencyService;
 	private Set<ItemKey> selectedAssetUuids;
 	private String filter;
-	private AssetProviderRegistry assetProviderRegistry;
+	private final AssetProviderRegistry assetProviderRegistry;
+	private final LocationController locationController;
 
 	@Inject
 	public OrphanedAssetsPresenter(OrphanedAssetsView view, ContentDependencyService contentDependencyService,
-								   AssetProviderRegistry assetProviderRegistry) {
+								   AssetProviderRegistry assetProviderRegistry, LocationController locationController) {
 		this.view = view;
 		this.contentDependencyService = contentDependencyService;
 		this.assetProviderRegistry = assetProviderRegistry;
+		this.locationController = locationController;
 	}
 
 	public OrphanedAssetsView start() {
@@ -76,6 +81,17 @@ public class OrphanedAssetsPresenter implements OrphanedAssetsView.Listener {
 		} catch (RepositoryException e) {
 			e.printStackTrace();
 		}
+	}
+
+	@Override
+	public void onEdit() {
+		if (selectedAssetUuids.size() != 1) {
+			return;
+		}
+
+		ItemKey itemKey = selectedAssetUuids.iterator().next();
+		Asset asset = assetProviderRegistry.getProviderFor(itemKey).getAsset(itemKey);
+		locationController.goTo(new DetailLocation("assets", "detail", DetailView.ViewType.EDIT, asset.getPath(), ""));
 	}
 
 	@Override

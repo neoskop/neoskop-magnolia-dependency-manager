@@ -110,8 +110,10 @@ public class OrphanedAssetsViewImpl implements OrphanedAssetsView, Serializable 
 		actionBar.addAction(new ActionbarItem("refresh", i18n.translate("orphanedassets.app.actions.refresh"), "icon-rotate-image-cw", "main"), "main");
 		actionBar.addAction(new ActionbarItem("remove", i18n.translate("orphanedassets.app.actions.remove"), "icon-delete", "remove"), "main");
 		actionBar.addAction(new ActionbarItem("removeAndPublish", i18n.translate("orphanedassets.app.actions.removeAndPublish"), "icon-delete", "remove"), "main");
+		actionBar.addAction(new ActionbarItem("edit", i18n.translate("orphanedassets.app.actions.edit"), "icon-edit", "asset"), "main");
 		actionBar.setActionEnabled("remove", false);
 		actionBar.setActionEnabled("removeAndPublish", false);
+		actionBar.setActionEnabled("edit", false);
 
 		actionBarWrapper.setHeight(100, Unit.PERCENTAGE);
 		actionBarWrapper.addStyleName("actionbar");
@@ -171,6 +173,7 @@ public class OrphanedAssetsViewImpl implements OrphanedAssetsView, Serializable 
 				listener.onItemSelection(assetKeys);
 				actionBar.setActionEnabled("remove", !items.isEmpty());
 				actionBar.setActionEnabled("removeAndPublish", !items.isEmpty());
+				actionBar.setActionEnabled("edit", items.size() == 1);
 			}
 		});
 
@@ -186,6 +189,10 @@ public class OrphanedAssetsViewImpl implements OrphanedAssetsView, Serializable 
 
 				case "main:remove":
 					listener.onMarkDelete();
+					break;
+
+				case "main:edit":
+					listener.onEdit();
 					break;
 			}
 		});

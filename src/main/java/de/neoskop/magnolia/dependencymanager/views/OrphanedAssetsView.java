@@ -26,5 +26,7 @@ public interface OrphanedAssetsView extends View {
 		void onSearch(String value);
 
 		void onMarkDelete();
+
+		void onEdit();
 	}
 }
