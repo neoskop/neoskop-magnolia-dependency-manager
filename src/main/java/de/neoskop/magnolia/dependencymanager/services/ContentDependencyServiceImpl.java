@@ -3,8 +3,12 @@ package de.neoskop.magnolia.dependencymanager.services;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import info.magnolia.cms.util.QueryUtil;
+import info.magnolia.commands.CommandsManager;
+import info.magnolia.commands.impl.MarkNodeAsDeletedCommand;
+import info.magnolia.context.Context;
 import info.magnolia.context.MgnlContext;
 import info.magnolia.dam.api.Asset;
+import info.magnolia.dam.api.AssetProvider;
 import info.magnolia.dam.api.AssetProviderRegistry;
 import info.magnolia.dam.api.ItemKey;
 import info.magnolia.dam.jcr.DamConstants;
@@ -23,11 +27,13 @@ import java.util.regex.PatternSyntaxException;
 import java.util.stream.Collectors;
 
 public class ContentDependencyServiceImpl implements ContentDependencyService {
-    private AssetProviderRegistry assetProviderRegistry;
+    private final AssetProviderRegistry assetProviderRegistry;
+    private final CommandsManager commandsManager;
 
     @Inject
-    public ContentDependencyServiceImpl(AssetProviderRegistry assetProviderRegistry) {
+    public ContentDependencyServiceImpl(AssetProviderRegistry assetProviderRegistry, CommandsManager commandsManager) {
         this.assetProviderRegistry = assetProviderRegistry;
+        this.commandsManager = commandsManager;
     }
 
     public Map<NodeHolder, Set<Node>> retrieveDependentResources(String pageNodePath, boolean includeSubpages)
@@ -79,6 +85,12 @@ public class ContentDependencyServiceImpl implements ContentDependencyService {
         return assets;
     }
 
+    @Override
+    public void deleteAndPublishAssets(Set<ItemKey> selectedAssetUuids) throws RepositoryException {
+        Set<ItemKey> deletedAssetsUUIDs = sendCommandForAssets("markAsDeleted", retrieveAssetsByUUIDs(selectedAssetUuids));
+        sendCommandForAssets("activate", retrieveAssetsByUUIDs(deletedAssetsUUIDs));
+    }
+
     private void filterUsedAssets(Set<AssetHolder> assets) throws RepositoryException {
         for (Iterator<AssetHolder> iterator = assets.iterator(); iterator.hasNext(); ) {
             AssetHolder asset = iterator.next();
@@ -93,17 +105,44 @@ public class ContentDependencyServiceImpl implements ContentDependencyService {
     }
 
     @Override
-    public void removeAssets(Set<ItemKey> selectedAssetUuids) throws RepositoryException {
-        Set<Asset> assets = selectedAssetUuids.stream()
-                .map(ik -> assetProviderRegistry.getProviderFor(ik).getAsset(ik)).collect(Collectors.toSet());
+    public void markAssetsDeleted(Set<ItemKey> selectedAssetUuids) throws RepositoryException {
+        Set<Asset> assets = retrieveAssetsByUUIDs(selectedAssetUuids);
+        sendCommandForAssets("markAsDeleted", assets);
+    }
+
+    private Set<ItemKey> sendCommandForAssets(String command, Set<Asset> assets) throws RepositoryException {
+        Set<ItemKey> deletedAssetUUIDs = Sets.newHashSet();
 
         for (Asset asset : assets) {
             if (asset instanceof JcrAsset) {
                 Node node = ((JcrAsset) asset).getNode();
-                node.remove();
-                node.getSession().save();
+
+                Map<String, Object> params = new HashMap<>();
+                params.put(Context.ATTRIBUTE_REPOSITORY, node.getSession().getWorkspace().getName());
+                params.put(Context.ATTRIBUTE_PATH, node.getParent().getPath());
+                params.put(Context.ATTRIBUTE_UUID, node.getParent().getIdentifier());
+                params.put(MarkNodeAsDeletedCommand.DELETED_NODE_PROP_NAME, node.getName());
+
+                try {
+                    commandsManager.executeCommand(command, params);
+                    deletedAssetUUIDs.add(asset.getItemKey());
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
             }
         }
+
+        return deletedAssetUUIDs;
+    }
+
+    private Set<Asset> retrieveAssetsByUUIDs(Set<ItemKey> selectedAssetUuids) {
+        return selectedAssetUuids.stream().map(ik -> {
+            try {
+                return assetProviderRegistry.getProviderFor(ik).getAsset(ik);
+            } catch (AssetProvider.AssetNotFoundException e) {
+                return null;
+            }
+        }).filter(a -> a != null).collect(Collectors.toSet());
     }
 
     private Set<AssetHolder> retrieveAllAssets() throws RepositoryException {
@@ -155,7 +194,7 @@ public class ContentDependencyServiceImpl implements ContentDependencyService {
                     } else if (value.matches("^\\w{8}(-\\w{4}){3}-\\w{12}?$")) {
                         findNodeByUUIDAndAddToResult(RepositoryConstants.WEBSITE, result, childNode, value);
                     } else {
-                        checkRichtextDependencies(childNodes, result, childNode, value);
+                        checkRichtextDependencies(result, childNode, value);
                     }
                 } catch (ValueFormatException ignored) {
                 }
@@ -165,7 +204,7 @@ public class ContentDependencyServiceImpl implements ContentDependencyService {
         return result;
     }
 
-    private void checkRichtextDependencies(Set<Node> childNodes, Map<NodeHolder, Set<Node>> result, Node childNode, String value) throws RepositoryException {
+    private void checkRichtextDependencies(Map<NodeHolder, Set<Node>> result, Node childNode, String value) throws RepositoryException {
         Pattern uuidPattern = Pattern.compile("uuid:\\{(\\w{8}(-\\w{4}){3}-\\w{12}?)\\},repository:\\{(website|dam)\\}");
         Matcher uuidMatcher = uuidPattern.matcher(value);
 

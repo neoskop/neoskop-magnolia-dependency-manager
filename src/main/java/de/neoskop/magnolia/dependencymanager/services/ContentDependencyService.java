@@ -37,10 +37,18 @@ public interface ContentDependencyService {
     Set<AssetHolder> retrieveOrphanedAssets(String filter) throws RepositoryException;
 
     /**
-     * Removes all given assets
+     * Deletes and publishes deletion of all given assets
      *
-     * @param selectedAssetUuids a set of {@link ItemKey} of the assets to remove
-     * @throws RepositoryException if
+     * @param selectedAssetUuids a set of {@link ItemKey} of the assets to delete
+     * @throws RepositoryException
      */
-    void removeAssets(Set<ItemKey> selectedAssetUuids) throws RepositoryException;
+    void deleteAndPublishAssets(Set<ItemKey> selectedAssetUuids) throws RepositoryException;
+
+    /**
+     * Deletes given assets
+     *
+     * @param selectedAssetUuids a set of {@link ItemKey} of the assets to delete
+     * @throws RepositoryException
+     */
+    void markAssetsDeleted(Set<ItemKey> selectedAssetUuids) throws RepositoryException;
 }

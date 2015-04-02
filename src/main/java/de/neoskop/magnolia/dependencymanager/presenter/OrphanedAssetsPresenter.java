@@ -8,10 +8,12 @@ import info.magnolia.cms.beans.config.MIMEMapping;
 import info.magnolia.dam.api.Asset;
 import info.magnolia.dam.api.AssetProviderRegistry;
 import info.magnolia.dam.api.ItemKey;
-import org.apache.commons.io.FilenameUtils;
+import info.magnolia.dam.jcr.JcrAsset;
+import info.magnolia.jcr.util.NodeTypes;
 import org.apache.commons.lang.StringUtils;
 
 import javax.inject.Inject;
+import javax.jcr.Node;
 import javax.jcr.RepositoryException;
 import java.util.List;
 import java.util.Set;
@@ -43,7 +45,7 @@ public class OrphanedAssetsPresenter implements OrphanedAssetsView.Listener {
 
         try {
             Set<AssetHolder> holders = contentDependencyService.retrieveOrphanedAssets(filter);
-            orphanedAssets.addAll(holders.stream().map(h -> h.getAsset()).collect(Collectors.toList()));
+            orphanedAssets.addAll(holders.stream().map(AssetHolder::getAsset).collect(Collectors.toList()));
         } catch (RepositoryException e) {
             e.printStackTrace();
         }
@@ -59,7 +61,17 @@ public class OrphanedAssetsPresenter implements OrphanedAssetsView.Listener {
     @Override
     public void onDelete() {
         try {
-            contentDependencyService.removeAssets(selectedAssetUuids);
+            contentDependencyService.deleteAndPublishAssets(selectedAssetUuids);
+            refresh();
+        } catch (RepositoryException e) {
+            e.printStackTrace();
+        }
+    }
+
+    @Override
+    public void onMarkDelete() {
+        try {
+            contentDependencyService.markAssetsDeleted(selectedAssetUuids);
             refresh();
         } catch (RepositoryException e) {
             e.printStackTrace();
@@ -75,17 +87,27 @@ public class OrphanedAssetsPresenter implements OrphanedAssetsView.Listener {
     public String getIcon(ItemKey itemKey) {
         Asset asset = assetProviderRegistry.getProviderFor(itemKey).getAsset(itemKey);
         String mimeType = asset.getMimeType();
-        String extension = FilenameUtils.getExtension(asset.getFileName());
+        String icon = MIMEMapping.DEFAULT_ICON_STYLE;
 
-        if (StringUtils.isBlank(mimeType)) {
-            mimeType = MIMEMapping.getMIMEType(extension);
+        if (asset instanceof JcrAsset) {
+            try {
+                Node node = ((JcrAsset) asset).getNode();
+
+                if (node.isNodeType(NodeTypes.Deleted.NAME)) {
+                    return "icon-trash";
+                }
+
+
+            } catch (RepositoryException e) {
+                 return icon;
+            }
         }
 
-        if (StringUtils.isBlank(mimeType)) {
-            return MIMEMapping.DEFAULT_ICON_STYLE;
+        if (!StringUtils.isBlank(mimeType)) {
+            icon = MIMEMapping.getMIMETypeIconStyle(mimeType);
         }
 
-        return MIMEMapping.getMIMETypeIconStyle(mimeType);
+        return icon;
     }
 
     @Override
