@@ -29,7 +29,7 @@ public class OrphanedAssetsViewImpl implements OrphanedAssetsView, Serializable 
     private static final String PATH_PROPERTY = "path";
     private static final String ASSET_NAME_PROPERTY = "assetname";
     private static final String LAST_MODIFICATION_PROPERTY = "lastmod";
-    
+    private final CssLayout searchBox = new CssLayout();
     private Listener listener;
     private HorizontalLayout layout = new HorizontalLayout();
     private Table table = new MagnoliaTable();
@@ -37,7 +37,6 @@ public class OrphanedAssetsViewImpl implements OrphanedAssetsView, Serializable 
     private Actionbar actionBar = new Actionbar();
     private CssLayout actionBarWrapper = new CssLayout();
     private VerticalLayout workbench = new VerticalLayout();
-    private final CssLayout searchBox = new CssLayout();
     private TextField searchField;
     private Button clearSearchBoxButton;
     private Icon searchIcon;
@@ -46,196 +45,196 @@ public class OrphanedAssetsViewImpl implements OrphanedAssetsView, Serializable 
 
     @Inject
     public OrphanedAssetsViewImpl(SimpleTranslator i18n) {
-	this.i18n = i18n;
+        this.i18n = i18n;
 
-	table.addContainerProperty(ASSET_NAME_PROPERTY, String.class, null);
-	table.setColumnExpandRatio(ASSET_NAME_PROPERTY, 1);
-	table.setColumnHeader(ASSET_NAME_PROPERTY, "Asset name"); // TODO:
-								  // Translation
+        table.addContainerProperty(ASSET_NAME_PROPERTY, String.class, null);
+        table.setColumnExpandRatio(ASSET_NAME_PROPERTY, 1);
+        table.setColumnHeader(ASSET_NAME_PROPERTY, "Asset name"); // TODO:
+        // Translation
 
-	table.addContainerProperty(PATH_PROPERTY, Label.class, null);
-	table.setColumnExpandRatio(PATH_PROPERTY, 1);
-	table.setColumnHeader(PATH_PROPERTY, i18n.translate("orphanedassets.app.headers.path"));
+        table.addContainerProperty(PATH_PROPERTY, Label.class, null);
+        table.setColumnExpandRatio(PATH_PROPERTY, 1);
+        table.setColumnHeader(PATH_PROPERTY, i18n.translate("orphanedassets.app.headers.path"));
 
-	table.addContainerProperty(LAST_MODIFICATION_PROPERTY, Date.class, null);
-	table.setColumnExpandRatio(LAST_MODIFICATION_PROPERTY, 1);
-	table.setColumnHeader(LAST_MODIFICATION_PROPERTY, "Last modification"); // TODO:
-										// Translation
+        table.addContainerProperty(LAST_MODIFICATION_PROPERTY, Date.class, null);
+        table.setColumnExpandRatio(LAST_MODIFICATION_PROPERTY, 1);
+        table.setColumnHeader(LAST_MODIFICATION_PROPERTY, "Last modification"); // TODO:
+        // Translation
 
-	table.setSortContainerPropertyId(PATH_PROPERTY);
-	table.setSortAscending(true);
+        table.setSortContainerPropertyId(PATH_PROPERTY);
+        table.setSortAscending(true);
 
-	table.setSizeFull();
-	table.setImmediate(true);
-	table.setSelectable(true);
-	table.setMultiSelect(true);
-	table.setNullSelectionAllowed(true);
+        table.setSizeFull();
+        table.setImmediate(true);
+        table.setSelectable(true);
+        table.setMultiSelect(true);
+        table.setNullSelectionAllowed(true);
 
-	table.setCellStyleGenerator(new Table.CellStyleGenerator() {
-	    @Override
-	    public String getStyle(Table source, Object itemId, Object propertyId) {
-		if (propertyId == null && itemId != null) {
-		    final Item item = source.getContainerDataSource().getItem(itemId);
-		    final ItemKey itemKey = (ItemKey) ((Label) item.getItemProperty(PATH_PROPERTY).getValue()).getData();
-		    
-		    if (item != null) {
-			return listener.getIcon(itemKey);
-		    }
-		}
-		return null;
-	    }
-	});
+        table.setCellStyleGenerator(new Table.CellStyleGenerator() {
+            @Override
+            public String getStyle(Table source, Object itemId, Object propertyId) {
+                if (propertyId == null && itemId != null) {
+                    final Item item = source.getContainerDataSource().getItem(itemId);
+                    final ItemKey itemKey = (ItemKey) ((Label) item.getItemProperty(PATH_PROPERTY).getValue()).getData();
 
-	clearSearchBoxButton = new Button();
-	clearSearchBoxButton.setStyleName("m-closebutton");
-	clearSearchBoxButton.addStyleName("icon-delete-search");
-	clearSearchBoxButton.addStyleName("searchbox-clearbutton");
-	clearSearchBoxButton.addClickListener(new Button.ClickListener() {
+                    if (item != null) {
+                        return listener.getIcon(itemKey);
+                    }
+                }
+                return null;
+            }
+        });
 
-	    @Override
-	    public void buttonClick(ClickEvent event) {
-		searchField.setValue("");
-	    }
-	});
+        clearSearchBoxButton = new Button();
+        clearSearchBoxButton.setStyleName("m-closebutton");
+        clearSearchBoxButton.addStyleName("icon-delete-search");
+        clearSearchBoxButton.addStyleName("searchbox-clearbutton");
+        clearSearchBoxButton.addClickListener(new Button.ClickListener() {
 
-	searchIcon = new Icon("search");
-	searchIcon.addStyleName("searchbox-icon");
+            @Override
+            public void buttonClick(ClickEvent event) {
+                searchField.setValue("");
+            }
+        });
 
-	searchArrow = new Icon("arrow2_s");
-	searchArrow.addStyleName("searchbox-arrow");
+        searchIcon = new Icon("search");
+        searchIcon.addStyleName("searchbox-icon");
 
-	searchField = buildSearchField();
+        searchArrow = new Icon("arrow2_s");
+        searchArrow.addStyleName("searchbox-arrow");
 
-	searchBox.setVisible(true);
-	searchBox.addComponent(searchField);
-	searchBox.addComponent(clearSearchBoxButton);
-	searchBox.addComponent(searchIcon);
-	searchBox.addComponent(searchArrow);
-	searchBox.setStyleName("searchbox");
+        searchField = buildSearchField();
 
-	toolBar.addStyleName("toolbar");
-	toolBar.setWidth(100, Unit.PERCENTAGE);
-	toolBar.addComponent(searchBox);
+        searchBox.setVisible(true);
+        searchBox.addComponent(searchField);
+        searchBox.addComponent(clearSearchBoxButton);
+        searchBox.addComponent(searchIcon);
+        searchBox.addComponent(searchArrow);
+        searchBox.setStyleName("searchbox");
 
-	workbench.addComponent(toolBar);
-	workbench.setExpandRatio(toolBar, 0);
-	workbench.addComponent(table);
-	workbench.setExpandRatio(table, 1);
-	workbench.setHeight("100%");
-	workbench.addStyleName("workbench");
+        toolBar.addStyleName("toolbar");
+        toolBar.setWidth(100, Unit.PERCENTAGE);
+        toolBar.addComponent(searchBox);
 
-	actionBar.addSection("main", "Orphanend Assets");
-	actionBar.addAction(new ActionbarItem("refresh", "Refresh", "icon-rotate-image-cw", "main"), "main");
-	actionBar.addAction(new ActionbarItem("remove", "Remove", "icon-delete", "remove"), "main");
-	actionBar.setActionEnabled("remove", false);
+        workbench.addComponent(toolBar);
+        workbench.setExpandRatio(toolBar, 0);
+        workbench.addComponent(table);
+        workbench.setExpandRatio(table, 1);
+        workbench.setHeight("100%");
+        workbench.addStyleName("workbench");
 
-	actionBarWrapper.setHeight(100, Unit.PERCENTAGE);
-	actionBarWrapper.addStyleName("actionbar");
-	actionBarWrapper.addComponent(actionBar);
+        actionBar.addSection("main", "Orphanend Assets");
+        actionBar.addAction(new ActionbarItem("refresh", "Refresh", "icon-rotate-image-cw", "main"), "main");
+        actionBar.addAction(new ActionbarItem("remove", "Remove", "icon-delete", "remove"), "main");
+        actionBar.setActionEnabled("remove", false);
 
-	layout.addStyleName("browser");
-	layout.setSizeFull();
-	layout.setMargin(false);
-	layout.setSpacing(true);
-	layout.setImmediate(true);
-	layout.addComponent(workbench);
-	layout.setExpandRatio(workbench, 1);
+        actionBarWrapper.setHeight(100, Unit.PERCENTAGE);
+        actionBarWrapper.addStyleName("actionbar");
+        actionBarWrapper.addComponent(actionBar);
 
-	layout.addComponent(actionBarWrapper);
-	layout.setExpandRatio(actionBarWrapper, 0);
+        layout.addStyleName("browser");
+        layout.setSizeFull();
+        layout.setMargin(false);
+        layout.setSpacing(true);
+        layout.setImmediate(true);
+        layout.addComponent(workbench);
+        layout.setExpandRatio(workbench, 1);
 
-	addStyles();
-	bindHandlers();
+        layout.addComponent(actionBarWrapper);
+        layout.setExpandRatio(actionBarWrapper, 0);
+
+        addStyles();
+        bindHandlers();
 
     }
-    
+
     private TextField buildSearchField() {
-	final TextField field = new TextField();
-	field.setInputPrompt(i18n.translate("toolbar.search.prompt"));
-	field.setSizeUndefined();
-	field.addStyleName("searchfield");
-	field.setImmediate(true);
-	field.addValueChangeListener(new ValueChangeListener() {
-	    @Override
-	    public void valueChange(ValueChangeEvent event) {
-		listener.onSearch(field.getValue());
-	    }
-	});
-	return field;
+        final TextField field = new TextField();
+        field.setInputPrompt(i18n.translate("toolbar.search.prompt"));
+        field.setSizeUndefined();
+        field.addStyleName("searchfield");
+        field.setImmediate(true);
+        field.addValueChangeListener(new ValueChangeListener() {
+            @Override
+            public void valueChange(ValueChangeEvent event) {
+                listener.onSearch(field.getValue());
+            }
+        });
+        return field;
     }
 
     private void addStyles() {
-	Styles styles = Page.getCurrent().getStyles();
-	styles.add(".workbench { padding: 20px 0 40px 40px; }");
+        Styles styles = Page.getCurrent().getStyles();
+        styles.add(".workbench { padding: 20px 0 40px 40px; }");
     }
 
     private void bindHandlers() {
-	table.addValueChangeListener(new Property.ValueChangeListener() {
-	    @Override
-	    public void valueChange(ValueChangeEvent event) {
-		Object value = event.getProperty().getValue();
+        table.addValueChangeListener(new Property.ValueChangeListener() {
+            @Override
+            public void valueChange(ValueChangeEvent event) {
+                Object value = event.getProperty().getValue();
 
-		if (listener != null) {
-		    Set<Object> items;
+                if (listener != null) {
+                    Set<Object> items;
 
-		    if (value instanceof Set) {
-			items = (Set) value;
-		    } else if (value == null) {
-			items = Collections.emptySet();
-		    } else {
-			items = new LinkedHashSet<Object>();
-			items.add(value);
-		    }
+                    if (value instanceof Set) {
+                        items = (Set) value;
+                    } else if (value == null) {
+                        items = Collections.emptySet();
+                    } else {
+                        items = new LinkedHashSet<Object>();
+                        items.add(value);
+                    }
 
-		    Set<ItemKey> assetKeys = items
-			    .stream()
-			    .map(i -> (ItemKey) ((Label) table.getItem(i).getItemProperty(PATH_PROPERTY).getValue())
-				    .getData()).collect(Collectors.toSet());
-		    listener.onItemSelection(assetKeys);
-		    actionBar.setActionEnabled("remove", !items.isEmpty());
-		}
-	    }
-	});
+                    Set<ItemKey> assetKeys = items
+                            .stream()
+                            .map(i -> (ItemKey) ((Label) table.getItem(i).getItemProperty(PATH_PROPERTY).getValue())
+                                    .getData()).collect(Collectors.toSet());
+                    listener.onItemSelection(assetKeys);
+                    actionBar.setActionEnabled("remove", !items.isEmpty());
+                }
+            }
+        });
 
-	actionBar.addActionTriggerListener(new ActionTriggerListener() {
-	    @Override
-	    public void actionTrigger(ActionTriggerEvent event) {
-		switch (event.getActionName()) {
-		case "main:refresh":
-		    listener.onRefresh();
-		    break;
+        actionBar.addActionTriggerListener(new ActionTriggerListener() {
+            @Override
+            public void actionTrigger(ActionTriggerEvent event) {
+                switch (event.getActionName()) {
+                    case "main:refresh":
+                        listener.onRefresh();
+                        break;
 
-		case "main:remove":
-		    listener.onDelete();
-		    break;
-		}
-	    }
-	});
+                    case "main:remove":
+                        listener.onDelete();
+                        break;
+                }
+            }
+        });
     }
 
     @Override
     public Component asVaadinComponent() {
-	return layout;
+        return layout;
     }
 
     @Override
     public void setListener(Listener listener) {
-	this.listener = listener;
+        this.listener = listener;
     }
 
     @Override
     public void refresh(List<Asset> retrieveOrphanedAssets) {
-	table.removeAllItems();
+        table.removeAllItems();
 
-	retrieveOrphanedAssets.stream().forEach(a -> {
-	    Object newItemId = table.addItem();
-	    Item newRow = table.getItem(newItemId);
-	    Label newLabel = new Label(a.getPath());
-	    newLabel.setData(a.getItemKey());
-	    newRow.getItemProperty(PATH_PROPERTY).setValue(newLabel);
-	    newRow.getItemProperty(ASSET_NAME_PROPERTY).setValue(a.getName());
-	    newRow.getItemProperty(LAST_MODIFICATION_PROPERTY).setValue(a.getLastModified().getTime());
-	});
+        retrieveOrphanedAssets.stream().forEach(a -> {
+            Object newItemId = table.addItem();
+            Item newRow = table.getItem(newItemId);
+            Label newLabel = new Label(a.getPath());
+            newLabel.setData(a.getItemKey());
+            newRow.getItemProperty(PATH_PROPERTY).setValue(newLabel);
+            newRow.getItemProperty(ASSET_NAME_PROPERTY).setValue(a.getName());
+            newRow.getItemProperty(LAST_MODIFICATION_PROPERTY).setValue(a.getLastModified().getTime());
+        });
     }
 
 }

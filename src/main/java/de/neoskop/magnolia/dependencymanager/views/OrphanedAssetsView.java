@@ -10,19 +10,19 @@ import java.util.Set;
 
 public interface OrphanedAssetsView extends View {
 
-	interface Listener {
-		public void onDelete();
+    public void setListener(Listener listener);
 
-		public void onItemSelection(Set<ItemKey> assetUuids);
+    public void refresh(List<Asset> retrieveOrphanedAssets);
 
-		public void onRefresh();
+    interface Listener {
+        public void onDelete();
 
-		public String getIcon(ItemKey itemKey);
+        public void onItemSelection(Set<ItemKey> assetUuids);
 
-		public void onSearch(String value);
-	}
-	
-	public void setListener(Listener listener);
+        public void onRefresh();
 
-	public void refresh(List<Asset> retrieveOrphanedAssets);
+        public String getIcon(ItemKey itemKey);
+
+        public void onSearch(String value);
+    }
 }

@@ -7,52 +7,52 @@ import javax.jcr.Node;
 import javax.jcr.RepositoryException;
 
 public class NodeHolder {
-	private Node node;
-	private String path;
-	private boolean isPage;
+    private Node node;
+    private String path;
+    private boolean isPage;
 
-	public NodeHolder(Node node, boolean isPage) throws RepositoryException {
-		this.node = node;
-		this.isPage = isPage;
-		this.path = node.getPath();
-	}
+    public NodeHolder(Node node, boolean isPage) throws RepositoryException {
+        this.node = node;
+        this.isPage = isPage;
+        this.path = node.getPath();
+    }
 
-	@Override
-	public int hashCode() {
-		return new HashCodeBuilder().append(getPath()).build();
-	}
+    @Override
+    public int hashCode() {
+        return new HashCodeBuilder().append(getPath()).build();
+    }
 
-	@Override
-	public boolean equals(Object o) {
-		if (this == o) {
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        
-		if (o == null || getClass() != o.getClass()) {
+
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
-		
-		return new EqualsBuilder().append(path, ((NodeHolder) o).getPath()).build();
-	}
 
-	public Node getNode() {
-		return node;
-	}
+        return new EqualsBuilder().append(path, ((NodeHolder) o).getPath()).build();
+    }
 
-	@Override
-	public String toString() {
-		return path;
-	}
+    public Node getNode() {
+        return node;
+    }
 
-	public String getPath() {
-		return path;
-	}
+    @Override
+    public String toString() {
+        return path;
+    }
 
-	public boolean isPage() {
-		return isPage;
-	}
-	
-	public boolean isAsset() {
-		return !isPage;
-	}
+    public String getPath() {
+        return path;
+    }
+
+    public boolean isPage() {
+        return isPage;
+    }
+
+    public boolean isAsset() {
+        return !isPage;
+    }
 }

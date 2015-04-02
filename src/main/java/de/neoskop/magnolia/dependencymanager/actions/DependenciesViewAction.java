@@ -11,24 +11,24 @@ import javax.inject.Inject;
 import javax.jcr.RepositoryException;
 
 public class DependenciesViewAction extends AbstractAction<DependenciesViewActionDefinition> {
-	private AbstractJcrNodeAdapter node;
-	private LocationController locationController;
+    private AbstractJcrNodeAdapter node;
+    private LocationController locationController;
 
-	@Inject
-	public DependenciesViewAction(final DependenciesViewActionDefinition definition, AbstractJcrNodeAdapter node, LocationController locationController) {
-		super(definition);
-		this.node = node;
-		this.locationController = locationController;
-	}
+    @Inject
+    public DependenciesViewAction(final DependenciesViewActionDefinition definition, AbstractJcrNodeAdapter node, LocationController locationController) {
+        super(definition);
+        this.node = node;
+        this.locationController = locationController;
+    }
 
-	@Override
-	public void execute() throws ActionExecutionException {		 
-		try {
-			DetailLocation location = new DetailLocation("pages", "dependencies", DetailView.ViewType.VIEW, node.getJcrItem().getPath(), "");		
-			locationController.goTo(location);
-		} catch (RepositoryException e) {
-			throw new ActionExecutionException(e);
-		}
-	}
+    @Override
+    public void execute() throws ActionExecutionException {
+        try {
+            DetailLocation location = new DetailLocation("pages", "dependencies", DetailView.ViewType.VIEW, node.getJcrItem().getPath(), "");
+            locationController.goTo(location);
+        } catch (RepositoryException e) {
+            throw new ActionExecutionException(e);
+        }
+    }
 
 }

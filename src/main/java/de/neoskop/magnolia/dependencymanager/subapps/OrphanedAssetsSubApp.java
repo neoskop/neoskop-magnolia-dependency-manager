@@ -9,9 +9,9 @@ import javax.inject.Inject;
 
 public class OrphanedAssetsSubApp extends BaseSubApp<OrphanedAssetsView> {
 
-	@Inject
-	public OrphanedAssetsSubApp(SubAppContext subAppContext, OrphanedAssetsPresenter presenter) {
-		super(subAppContext, presenter.start());
-	}
+    @Inject
+    public OrphanedAssetsSubApp(SubAppContext subAppContext, OrphanedAssetsPresenter presenter) {
+        super(subAppContext, presenter.start());
+    }
 
 }

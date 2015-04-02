@@ -26,71 +26,71 @@ public class OrphanedAssetsPresenter implements OrphanedAssetsView.Listener {
 
     @Inject
     public OrphanedAssetsPresenter(OrphanedAssetsView view, ContentDependencyService contentDependencyService,
-	    AssetProviderRegistry assetProviderRegistry) {
-	this.view = view;
-	this.contentDependencyService = contentDependencyService;
-	this.assetProviderRegistry = assetProviderRegistry;
+                                   AssetProviderRegistry assetProviderRegistry) {
+        this.view = view;
+        this.contentDependencyService = contentDependencyService;
+        this.assetProviderRegistry = assetProviderRegistry;
     }
 
     public OrphanedAssetsView start() {
-	view.setListener(this);
-	refresh();
-	return view;
+        view.setListener(this);
+        refresh();
+        return view;
     }
 
     private void refresh() {
-	List<Asset> orphanedAssets = Lists.newArrayList();
+        List<Asset> orphanedAssets = Lists.newArrayList();
 
-	try {
-	    Set<AssetHolder> holders = contentDependencyService.retrieveOrphanedAssets(filter);
-	    orphanedAssets.addAll(holders.stream().map(h -> h.getAsset()).collect(Collectors.toList()));
-	} catch (RepositoryException e) {
-	    e.printStackTrace();
-	}
+        try {
+            Set<AssetHolder> holders = contentDependencyService.retrieveOrphanedAssets(filter);
+            orphanedAssets.addAll(holders.stream().map(h -> h.getAsset()).collect(Collectors.toList()));
+        } catch (RepositoryException e) {
+            e.printStackTrace();
+        }
 
-	view.refresh(orphanedAssets);
+        view.refresh(orphanedAssets);
     }
 
     @Override
     public void onItemSelection(Set<ItemKey> assetUuids) {
-	selectedAssetUuids = assetUuids;
+        selectedAssetUuids = assetUuids;
     }
 
     @Override
     public void onDelete() {
-	try {
-	    contentDependencyService.removeAssets(selectedAssetUuids);
-	    refresh();
-	} catch (RepositoryException e) {
-	    e.printStackTrace();
-	}
+        try {
+            contentDependencyService.removeAssets(selectedAssetUuids);
+            refresh();
+        } catch (RepositoryException e) {
+            e.printStackTrace();
+        }
     }
 
     @Override
     public void onRefresh() {
-	refresh();
+        refresh();
     }
 
     @Override
     public String getIcon(ItemKey itemKey) {
-	Asset asset = assetProviderRegistry.getProviderFor(itemKey).getAsset(itemKey);
-	String mimeType = asset.getMimeType();
-	String extension =  FilenameUtils.getExtension(asset.getFileName());
+        Asset asset = assetProviderRegistry.getProviderFor(itemKey).getAsset(itemKey);
+        String mimeType = asset.getMimeType();
+        String extension = FilenameUtils.getExtension(asset.getFileName());
 
-	if (StringUtils.isBlank(mimeType)) {
-	    mimeType = MIMEMapping.getMIMEType(extension);
-	}
+        if (StringUtils.isBlank(mimeType)) {
+            mimeType = MIMEMapping.getMIMEType(extension);
+        }
 
-	if (StringUtils.isBlank(mimeType)) {
-	    return MIMEMapping.DEFAULT_ICON_STYLE;
-	}
+        if (StringUtils.isBlank(mimeType)) {
+            return MIMEMapping.DEFAULT_ICON_STYLE;
+        }
 
-	return MIMEMapping.getMIMETypeIconStyle(mimeType);
+        return MIMEMapping.getMIMETypeIconStyle(mimeType);
     }
 
     @Override
     public void onSearch(String filter) {
-	this.filter = filter;
-	refresh();
+        this.filter = filter;
+        refresh();
     }
 }
