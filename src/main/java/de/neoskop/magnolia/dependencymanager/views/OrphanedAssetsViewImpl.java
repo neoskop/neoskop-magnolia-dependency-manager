@@ -87,13 +87,7 @@ public class OrphanedAssetsViewImpl implements OrphanedAssetsView, Serializable 
         clearSearchBoxButton.setStyleName("m-closebutton");
         clearSearchBoxButton.addStyleName("icon-delete-search");
         clearSearchBoxButton.addStyleName("searchbox-clearbutton");
-        clearSearchBoxButton.addClickListener(new Button.ClickListener() {
-
-            @Override
-            public void buttonClick(ClickEvent event) {
-                searchField.setValue("");
-            }
-        });
+        clearSearchBoxButton.addClickListener(event -> searchField.setValue(""));
 
         searchIcon = new Icon("search");
         searchIcon.addStyleName("searchbox-icon");
@@ -154,12 +148,7 @@ public class OrphanedAssetsViewImpl implements OrphanedAssetsView, Serializable 
         field.setSizeUndefined();
         field.addStyleName("searchfield");
         field.setImmediate(true);
-        field.addValueChangeListener(new ValueChangeListener() {
-            @Override
-            public void valueChange(ValueChangeEvent event) {
-                listener.onSearch(field.getValue());
-            }
-        });
+        field.addValueChangeListener(event -> listener.onSearch(field.getValue()));
         return field;
     }
 
@@ -169,50 +158,44 @@ public class OrphanedAssetsViewImpl implements OrphanedAssetsView, Serializable 
     }
 
     private void bindHandlers() {
-        table.addValueChangeListener(new Property.ValueChangeListener() {
-            @Override
-            public void valueChange(ValueChangeEvent event) {
-                Object value = event.getProperty().getValue();
+        table.addValueChangeListener(event -> {
+            Object value = event.getProperty().getValue();
 
-                if (listener != null) {
-                    Set<Object> items;
+            if (listener != null) {
+                Set<Object> items;
 
-                    if (value instanceof Set) {
-                        items = (Set) value;
-                    } else if (value == null) {
-                        items = Collections.emptySet();
-                    } else {
-                        items = new LinkedHashSet<Object>();
-                        items.add(value);
-                    }
-
-                    Set<ItemKey> assetKeys = items
-                            .stream()
-                            .map(i -> (ItemKey) ((Label) table.getItem(i).getItemProperty(PATH_PROPERTY).getValue())
-                                    .getData()).collect(Collectors.toSet());
-                    listener.onItemSelection(assetKeys);
-                    actionBar.setActionEnabled("remove", !items.isEmpty());
-                    actionBar.setActionEnabled("removeAndPublish", !items.isEmpty());
+                if (value instanceof Set) {
+                    items = (Set) value;
+                } else if (value == null) {
+                    items = Collections.emptySet();
+                } else {
+                    items = new LinkedHashSet<Object>();
+                    items.add(value);
                 }
+
+                Set<ItemKey> assetKeys = items
+                        .stream()
+                        .map(i -> (ItemKey) ((Label) table.getItem(i).getItemProperty(PATH_PROPERTY).getValue())
+                                .getData()).collect(Collectors.toSet());
+                listener.onItemSelection(assetKeys);
+                actionBar.setActionEnabled("remove", !items.isEmpty());
+                actionBar.setActionEnabled("removeAndPublish", !items.isEmpty());
             }
         });
 
-        actionBar.addActionTriggerListener(new ActionTriggerListener() {
-            @Override
-            public void actionTrigger(ActionTriggerEvent event) {
-                switch (event.getActionName()) {
-                    case "main:refresh":
-                        listener.onRefresh();
-                        break;
+        actionBar.addActionTriggerListener(event -> {
+            switch (event.getActionName()) {
+                case "main:refresh":
+                    listener.onRefresh();
+                    break;
 
-                    case "main:removeAndPublish":
-                        listener.onDelete();
-                        break;
+                case "main:removeAndPublish":
+                    listener.onDelete();
+                    break;
 
-                    case "main:remove":
-                        listener.onMarkDelete();
-                        break;
-                }
+                case "main:remove":
+                    listener.onMarkDelete();
+                    break;
             }
         });
     }
