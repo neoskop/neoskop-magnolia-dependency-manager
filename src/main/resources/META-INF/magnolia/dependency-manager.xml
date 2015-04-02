@@ -1,44 +1,45 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE module SYSTEM "module.dtd">
 <module>
-    <name>dependency-manager</name>
-    <displayName>${project.name}</displayName>
-    <description>${project.description}</description>
-    <class>de.neoskop.magnolia.dependencymanager.DependencyManagerModule</class>
-    <versionHandler>de.neoskop.magnolia.dependencymanager.setup.DependencyManagerModuleVersionHandler</versionHandler>
-    <version>${project.version}</version>
+	<name>dependency-manager</name>
+	<displayName>${project.name}</displayName>
+	<description>${project.description}</description>
+	<class>de.neoskop.magnolia.dependencymanager.DependencyManagerModule</class>
+	<versionHandler>de.neoskop.magnolia.dependencymanager.setup.DependencyManagerModuleVersionHandler</versionHandler>
+	<version>${project.version}</version>
 
-    <components>
-        <id>main</id> <!-- Container ID -->
-        <component>
-            <type>de.neoskop.magnolia.dependencymanager.services.ContentDependencyService</type>
-            <implementation>de.neoskop.magnolia.dependencymanager.services.ContentDependencyServiceImpl</implementation>
-        </component>
-        <component>
-            <type>de.neoskop.magnolia.dependencymanager.views.OrphanedAssetsView</type>
-            <implementation>de.neoskop.magnolia.dependencymanager.views.OrphanedAssetsViewImpl</implementation>
-        </component>
-        <component>
-            <type>de.neoskop.magnolia.dependencymanager.presenter.OrphanedAssetsPresenter</type>
-            <implementation>de.neoskop.magnolia.dependencymanager.presenter.OrphanedAssetsPresenter</implementation>
-        </component>
-    </components>
+	<components>
+		<id>main</id>
+		<!-- Container ID -->
+		<component>
+			<type>de.neoskop.magnolia.dependencymanager.services.ContentDependencyService</type>
+			<implementation>de.neoskop.magnolia.dependencymanager.services.ContentDependencyServiceImpl</implementation>
+		</component>
+		<component>
+			<type>de.neoskop.magnolia.dependencymanager.views.OrphanedAssetsView</type>
+			<implementation>de.neoskop.magnolia.dependencymanager.views.OrphanedAssetsViewImpl</implementation>
+		</component>
+		<component>
+			<type>de.neoskop.magnolia.dependencymanager.presenter.OrphanedAssetsPresenter</type>
+			<implementation>de.neoskop.magnolia.dependencymanager.presenter.OrphanedAssetsPresenter</implementation>
+		</component>
+	</components>
 
-    <dependencies>
-        <dependency>
-            <name>core</name>
-            <version>5.3.7/*</version>
-        </dependency>
-        <!-- Add other dependencies here, e.g the standard-templating-kit, or the multisite module with the enterprise edition. -->
-        <!--
-          <dependency>
-            <name>standard-templating-kit</name>
-            <version>2.7/*</version>
-          </dependency>
-          <dependency>
-            <name>multisite</name>
-            <version>1.0/*</version>
-          </dependency>
-        -->
-    </dependencies>
+	<dependencies>
+		<dependency>
+			<name>core</name>
+			<version>5.3.7/*</version>
+		</dependency>
+		<!-- Add other dependencies here, e.g the standard-templating-kit, or the multisite module with the enterprise edition. -->
+		<!--
+		  <dependency>
+			<name>standard-templating-kit</name>
+			<version>2.7/*</version>
+		  </dependency>
+		  <dependency>
+			<name>multisite</name>
+			<version>1.0/*</version>
+		  </dependency>
+		-->
+	</dependencies>
 </module>

@@ -14,9 +14,9 @@ import java.util.List;
  * If you don't need this, simply remove the reference to this class in the module descriptor xml.
  */
 public class DependencyManagerModuleVersionHandler extends DefaultModuleVersionHandler {
-    protected List<Task> getStartupTasks(InstallContext installContext) {
-        List<Task> tasks = new ArrayList<Task>(super.getStartupTasks(installContext));
-        tasks.add(new ModuleBootstrapTask());
-        return tasks;
-    }
+	protected List<Task> getStartupTasks(InstallContext installContext) {
+		List<Task> tasks = new ArrayList<Task>(super.getStartupTasks(installContext));
+		tasks.add(new ModuleBootstrapTask());
+		return tasks;
+	}
 }

@@ -7,6 +7,6 @@ package de.neoskop.magnolia.dependencymanager;
  * If you don't need this, simply remove the reference to this class in the module descriptor xml.
  */
 public class DependencyManagerModule {
-    /* you can optionally implement info.magnolia.module.ModuleLifecycle */
+	/* you can optionally implement info.magnolia.module.ModuleLifecycle */
 
 }

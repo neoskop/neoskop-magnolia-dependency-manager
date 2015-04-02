@@ -22,45 +22,45 @@ import java.util.Set;
 
 public class ConfirmationWithDependenciesAction extends ConfirmationAction {
 
-    private JcrContentConnector contentConnector;
-    private ContentDependencyService contentDependencyService;
-    private SimpleTranslator i18n;
-    private List<? extends Item> items;
+	private JcrContentConnector contentConnector;
+	private ContentDependencyService contentDependencyService;
+	private SimpleTranslator i18n;
+	private List<? extends Item> items;
 
-    public ConfirmationWithDependenciesAction(ConfirmationActionDefinition definition, Item item, UiContext uiContext, ActionExecutor actionExecutor, SimpleTranslator i18n, ContentConnector contentConnector, ContentDependencyService contentDependencyService) {
-        super(definition, item, uiContext, actionExecutor, i18n, contentConnector);
-        this.contentDependencyService = contentDependencyService;
-        this.contentConnector = (JcrContentConnector) contentConnector;
-    }
+	public ConfirmationWithDependenciesAction(ConfirmationActionDefinition definition, Item item, UiContext uiContext, ActionExecutor actionExecutor, SimpleTranslator i18n, ContentConnector contentConnector, ContentDependencyService contentDependencyService) {
+		super(definition, item, uiContext, actionExecutor, i18n, contentConnector);
+		this.contentDependencyService = contentDependencyService;
+		this.contentConnector = (JcrContentConnector) contentConnector;
+	}
 
-    @Inject
-    public ConfirmationWithDependenciesAction(ConfirmationActionDefinition definition, List<? extends Item> items, UiContext uiContext, ActionExecutor actionExecutor, SimpleTranslator i18n, ContentConnector contentConnector, ContentDependencyService contentDependencyService) {
-        super(definition, items, uiContext, actionExecutor, i18n, contentConnector);
-        this.items = items;
-        this.i18n = i18n;
-        this.contentDependencyService = contentDependencyService;
-        this.contentConnector = (JcrContentConnector) contentConnector;
-    }
+	@Inject
+	public ConfirmationWithDependenciesAction(ConfirmationActionDefinition definition, List<? extends Item> items, UiContext uiContext, ActionExecutor actionExecutor, SimpleTranslator i18n, ContentConnector contentConnector, ContentDependencyService contentDependencyService) {
+		super(definition, items, uiContext, actionExecutor, i18n, contentConnector);
+		this.items = items;
+		this.i18n = i18n;
+		this.contentDependencyService = contentDependencyService;
+		this.contentConnector = (JcrContentConnector) contentConnector;
+	}
 
-    @Override
-    protected String getConfirmationMessage() throws Exception {
-        String confirmationMessage = super.getConfirmationMessage();
-        Set<NodeHolder> dependentAssets = Sets.newHashSet();
+	@Override
+	protected String getConfirmationMessage() throws Exception {
+		String confirmationMessage = super.getConfirmationMessage();
+		Set<NodeHolder> dependentAssets = Sets.newHashSet();
 
-        for (Item item : items) {
-            Object itemId = contentConnector.getItemId(item);
-            String path = contentConnector.getItemUrlFragment(itemId);
-            Session session = MgnlContext.getInstance().getJCRSession(RepositoryConstants.WEBSITE);
-            Node node = session.getNode(path);
-            Set<NodeHolder> dependentAssetMap = contentDependencyService.retrieveDependentPages(node);
-            dependentAssets.addAll(dependentAssetMap);
-        }
+		for (Item item : items) {
+			Object itemId = contentConnector.getItemId(item);
+			String path = contentConnector.getItemUrlFragment(itemId);
+			Session session = MgnlContext.getInstance().getJCRSession(RepositoryConstants.WEBSITE);
+			Node node = session.getNode(path);
+			Set<NodeHolder> dependentAssetMap = contentDependencyService.retrieveDependentPages(node);
+			dependentAssets.addAll(dependentAssetMap);
+		}
 
-        if (!dependentAssets.isEmpty()) {
-            confirmationMessage += " " + i18n.translate("pages.browser.actions.confirmDeletion.depedenciesExist", dependentAssets.size());
-        }
+		if (!dependentAssets.isEmpty()) {
+			confirmationMessage += " " + i18n.translate("pages.browser.actions.confirmDeletion.depedenciesExist", dependentAssets.size());
+		}
 
-        return confirmationMessage;
-    }
+		return confirmationMessage;
+	}
 
 }
