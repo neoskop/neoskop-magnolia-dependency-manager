@@ -1,6 +1,5 @@
 package de.neoskop.magnolia.dependencymanager.views;
 
-
 import info.magnolia.dam.api.Asset;
 import info.magnolia.dam.api.ItemKey;
 import info.magnolia.ui.api.view.View;
@@ -15,8 +14,6 @@ public interface OrphanedAssetsView extends View {
 	void refresh(List<Asset> retrieveOrphanedAssets);
 
 	interface Listener {
-		void onDelete();
-
 		void onItemSelection(Set<ItemKey> assetUuids);
 
 		void onRefresh();

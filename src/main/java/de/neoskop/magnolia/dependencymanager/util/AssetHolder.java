@@ -1,4 +1,4 @@
-package de.neoskop.magnolia.dependencymanager.services;
+package de.neoskop.magnolia.dependencymanager.util;
 
 import info.magnolia.dam.api.Asset;
 import org.apache.commons.lang3.builder.CompareToBuilder;

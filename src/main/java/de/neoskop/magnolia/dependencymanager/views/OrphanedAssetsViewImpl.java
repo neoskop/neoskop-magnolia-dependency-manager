@@ -109,10 +109,8 @@ public class OrphanedAssetsViewImpl implements OrphanedAssetsView, Serializable 
 		actionBar.addSection("main", i18n.translate("orphanedassets.app.actionBarSections.main"));
 		actionBar.addAction(new ActionbarItem("refresh", i18n.translate("orphanedassets.app.actions.refresh"), "icon-rotate-image-cw", "main"), "main");
 		actionBar.addAction(new ActionbarItem("remove", i18n.translate("orphanedassets.app.actions.remove"), "icon-delete", "remove"), "main");
-		actionBar.addAction(new ActionbarItem("removeAndPublish", i18n.translate("orphanedassets.app.actions.removeAndPublish"), "icon-delete", "remove"), "main");
 		actionBar.addAction(new ActionbarItem("edit", i18n.translate("orphanedassets.app.actions.edit"), "icon-edit", "asset"), "main");
 		actionBar.setActionEnabled("remove", false);
-		actionBar.setActionEnabled("removeAndPublish", false);
 		actionBar.setActionEnabled("edit", false);
 
 		actionBarWrapper.setHeight(100, Unit.PERCENTAGE);
@@ -172,7 +170,6 @@ public class OrphanedAssetsViewImpl implements OrphanedAssetsView, Serializable 
 								.getData()).collect(Collectors.toSet());
 				listener.onItemSelection(assetKeys);
 				actionBar.setActionEnabled("remove", !items.isEmpty());
-				actionBar.setActionEnabled("removeAndPublish", !items.isEmpty());
 				actionBar.setActionEnabled("edit", items.size() == 1);
 			}
 		});
@@ -181,10 +178,6 @@ public class OrphanedAssetsViewImpl implements OrphanedAssetsView, Serializable 
 			switch (event.getActionName()) {
 				case "main:refresh":
 					listener.onRefresh();
-					break;
-
-				case "main:removeAndPublish":
-					listener.onDelete();
 					break;
 
 				case "main:remove":

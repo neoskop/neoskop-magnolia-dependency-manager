@@ -1,6 +1,7 @@
 package de.neoskop.magnolia.dependencymanager.services;
 
-import info.magnolia.dam.api.ItemKey;
+import de.neoskop.magnolia.dependencymanager.util.AssetHolder;
+import de.neoskop.magnolia.dependencymanager.util.NodeHolder;
 
 import javax.jcr.Node;
 import javax.jcr.RepositoryException;
@@ -9,14 +10,17 @@ import java.util.Set;
 
 public interface ContentDependencyService {
 	/**
-	 * Retrieves all assets and pages the given page or any child pages depend upon
+	 * Retrieves all assets and pages the given asset or page or any child nodes depend upon
 	 *
-	 * @param pageNodePath    The path of the node of the page to retrieve all dependencies for
+	 * @param nodePath           The path of the node to retrieve all dependencies for
 	 * @param includeSubpages if true all dependencies of sub pages are gathered as well
 	 * @return A map associating pages with adjacent dependencies
 	 * @throws RepositoryException if the given node could not be found or no adjacent node with type mgnl:page could be found
 	 */
-	Map<NodeHolder, Set<Node>> retrieveDependentResources(String pageNodePath, boolean includeSubpages) throws RepositoryException;
+	Map<NodeHolder, Set<Node>> retrieveDependentResourcesOfPage(String nodePath, boolean includeSubpages) throws RepositoryException;
+
+	/* TODO: Doku! */
+	Set<NodeHolder> retrieveDependentResourcesOfAsset(String nodePath) throws RepositoryException;
 
 	/**
 	 * Retrieves all pages that link to <code>pageNode</code>.
@@ -35,20 +39,4 @@ public interface ContentDependencyService {
 	 * @throws RepositoryException when executing of any JCR-SQL query fails
 	 */
 	Set<AssetHolder> retrieveOrphanedAssets(String filter) throws RepositoryException;
-
-	/**
-	 * Deletes and publishes deletion of all given assets
-	 *
-	 * @param selectedAssetUuids a set of {@link ItemKey} of the assets to delete
-	 * @throws RepositoryException
-	 */
-	void deleteAndPublishAssets(Set<ItemKey> selectedAssetUuids) throws RepositoryException;
-
-	/**
-	 * Deletes given assets
-	 *
-	 * @param selectedAssetUuids a set of {@link ItemKey} of the assets to delete
-	 * @throws RepositoryException
-	 */
-	void markAssetsDeleted(Set<ItemKey> selectedAssetUuids) throws RepositoryException;
 }

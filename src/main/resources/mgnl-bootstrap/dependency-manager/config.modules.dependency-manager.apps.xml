@@ -1,108 +1,339 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<sv:node sv:name="apps" xmlns:sv="http://www.jcp.org/jcr/sv/1.0">
-	<sv:property sv:name="jcr:primaryType" sv:type="Name">
-		<sv:value>mgnl:content</sv:value>
-	</sv:property>
-	<sv:property sv:name="jcr:uuid" sv:type="String">
-		<sv:value>85f14fd5-f348-4489-9a60-da0396858420</sv:value>
-	</sv:property>
-	<sv:property sv:name="jcr:createdBy" sv:type="String">
-		<sv:value>admin</sv:value>
-	</sv:property>
-	<sv:property sv:name="mgnl:created" sv:type="Date">
-		<sv:value>2015-03-25T15:16:01.841+01:00</sv:value>
-	</sv:property>
-	<sv:property sv:name="mgnl:createdBy" sv:type="String">
-		<sv:value>superuser</sv:value>
-	</sv:property>
-	<sv:property sv:name="mgnl:lastModified" sv:type="Date">
-		<sv:value>2015-04-02T11:14:56.787+02:00</sv:value>
-	</sv:property>
-	<sv:property sv:name="mgnl:lastModifiedBy" sv:type="String">
-		<sv:value>superuser</sv:value>
-	</sv:property>
-	<sv:node sv:name="orphanedassets">
-		<sv:property sv:name="jcr:primaryType" sv:type="Name">
-			<sv:value>mgnl:contentNode</sv:value>
-		</sv:property>
-		<sv:property sv:name="jcr:uuid" sv:type="String">
-			<sv:value>bb41f92f-414d-4f7d-82ef-bb493eddfca0</sv:value>
-		</sv:property>
-		<sv:property sv:name="appClass" sv:type="String">
-			<sv:value>info.magnolia.ui.framework.app.BaseApp</sv:value>
-		</sv:property>
-		<sv:property sv:name="icon" sv:type="String">
-			<sv:value>icon-trash</sv:value>
-		</sv:property>
-		<sv:property sv:name="jcr:createdBy" sv:type="String">
-			<sv:value>admin</sv:value>
-		</sv:property>
-		<sv:property sv:name="mgnl:created" sv:type="Date">
-			<sv:value>2015-03-25T15:16:34.973+01:00</sv:value>
-		</sv:property>
-		<sv:property sv:name="mgnl:createdBy" sv:type="String">
-			<sv:value>superuser</sv:value>
-		</sv:property>
-		<sv:property sv:name="mgnl:lastModified" sv:type="Date">
-			<sv:value>2015-04-02T11:14:56.787+02:00</sv:value>
-		</sv:property>
-		<sv:property sv:name="mgnl:lastModifiedBy" sv:type="String">
-			<sv:value>superuser</sv:value>
-		</sv:property>
-		<sv:property sv:name="name" sv:type="String">
-			<sv:value>orphanedassets</sv:value>
-		</sv:property>
-		<sv:node sv:name="subApps">
-			<sv:property sv:name="jcr:primaryType" sv:type="Name">
-				<sv:value>mgnl:contentNode</sv:value>
-			</sv:property>
-			<sv:property sv:name="jcr:uuid" sv:type="String">
-				<sv:value>5855439f-5c74-4ee7-bf74-9bbbb3ca4075</sv:value>
-			</sv:property>
-			<sv:property sv:name="jcr:createdBy" sv:type="String">
-				<sv:value>admin</sv:value>
-			</sv:property>
-			<sv:property sv:name="mgnl:created" sv:type="Date">
-				<sv:value>2015-03-25T15:16:46.117+01:00</sv:value>
-			</sv:property>
-			<sv:property sv:name="mgnl:createdBy" sv:type="String">
-				<sv:value>superuser</sv:value>
-			</sv:property>
-			<sv:property sv:name="mgnl:lastModified" sv:type="Date">
-				<sv:value>2015-04-02T11:14:56.787+02:00</sv:value>
-			</sv:property>
-			<sv:property sv:name="mgnl:lastModifiedBy" sv:type="String">
-				<sv:value>superuser</sv:value>
-			</sv:property>
-			<sv:node sv:name="main">
-				<sv:property sv:name="jcr:primaryType" sv:type="Name">
-					<sv:value>mgnl:contentNode</sv:value>
-				</sv:property>
-				<sv:property sv:name="jcr:uuid" sv:type="String">
-					<sv:value>f5184b2e-d69d-4424-a2fb-4074cc4689ed</sv:value>
-				</sv:property>
-				<sv:property sv:name="class" sv:type="String">
-					<sv:value>info.magnolia.ui.api.app.SubAppDescriptor</sv:value>
-				</sv:property>
-				<sv:property sv:name="jcr:createdBy" sv:type="String">
-					<sv:value>admin</sv:value>
-				</sv:property>
-				<sv:property sv:name="mgnl:created" sv:type="Date">
-					<sv:value>2015-03-25T15:16:51.198+01:00</sv:value>
-				</sv:property>
-				<sv:property sv:name="mgnl:createdBy" sv:type="String">
-					<sv:value>superuser</sv:value>
-				</sv:property>
-				<sv:property sv:name="mgnl:lastModified" sv:type="Date">
-					<sv:value>2015-04-02T11:14:56.787+02:00</sv:value>
-				</sv:property>
-				<sv:property sv:name="mgnl:lastModifiedBy" sv:type="String">
-					<sv:value>superuser</sv:value>
-				</sv:property>
-				<sv:property sv:name="subAppClass" sv:type="String">
-					<sv:value>de.neoskop.magnolia.dependencymanager.subapps.OrphanedAssetsSubApp</sv:value>
-				</sv:property>
-			</sv:node>
-		</sv:node>
-	</sv:node>
+<sv:node sv:name="apps" xmlns:sv="http://www.jcp.org/jcr/sv/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <sv:property sv:name="jcr:primaryType" sv:type="Name">
+    <sv:value>mgnl:content</sv:value>
+  </sv:property>
+  <sv:property sv:name="jcr:uuid" sv:type="String">
+    <sv:value>85f14fd5-f348-4489-9a60-da0396858420</sv:value>
+  </sv:property>
+  <sv:property sv:name="jcr:createdBy" sv:type="String">
+    <sv:value>admin</sv:value>
+  </sv:property>
+  <sv:property sv:name="mgnl:created" sv:type="Date">
+    <sv:value>2015-03-25T15:16:01.841+01:00</sv:value>
+  </sv:property>
+  <sv:property sv:name="mgnl:createdBy" sv:type="String">
+    <sv:value>superuser</sv:value>
+  </sv:property>
+  <sv:property sv:name="mgnl:lastModified" sv:type="Date">
+    <sv:value>2015-04-02T11:14:56.787+02:00</sv:value>
+  </sv:property>
+  <sv:property sv:name="mgnl:lastModifiedBy" sv:type="String">
+    <sv:value>superuser</sv:value>
+  </sv:property>
+  <sv:node sv:name="orphanedassets">
+    <sv:property sv:name="jcr:primaryType" sv:type="Name">
+      <sv:value>mgnl:contentNode</sv:value>
+    </sv:property>
+    <sv:property sv:name="jcr:uuid" sv:type="String">
+      <sv:value>bb41f92f-414d-4f7d-82ef-bb493eddfca0</sv:value>
+    </sv:property>
+    <sv:property sv:name="appClass" sv:type="String">
+      <sv:value>info.magnolia.ui.framework.app.BaseApp</sv:value>
+    </sv:property>
+    <sv:property sv:name="icon" sv:type="String">
+      <sv:value>icon-trash</sv:value>
+    </sv:property>
+    <sv:property sv:name="jcr:createdBy" sv:type="String">
+      <sv:value>admin</sv:value>
+    </sv:property>
+    <sv:property sv:name="mgnl:created" sv:type="Date">
+      <sv:value>2015-03-25T15:16:34.973+01:00</sv:value>
+    </sv:property>
+    <sv:property sv:name="mgnl:createdBy" sv:type="String">
+      <sv:value>superuser</sv:value>
+    </sv:property>
+    <sv:property sv:name="mgnl:lastModified" sv:type="Date">
+      <sv:value>2015-04-02T11:14:56.787+02:00</sv:value>
+    </sv:property>
+    <sv:property sv:name="mgnl:lastModifiedBy" sv:type="String">
+      <sv:value>superuser</sv:value>
+    </sv:property>
+    <sv:property sv:name="name" sv:type="String">
+      <sv:value>orphanedassets</sv:value>
+    </sv:property>
+    <sv:node sv:name="subApps">
+      <sv:property sv:name="jcr:primaryType" sv:type="Name">
+        <sv:value>mgnl:contentNode</sv:value>
+      </sv:property>
+      <sv:property sv:name="jcr:uuid" sv:type="String">
+        <sv:value>5855439f-5c74-4ee7-bf74-9bbbb3ca4075</sv:value>
+      </sv:property>
+      <sv:property sv:name="jcr:createdBy" sv:type="String">
+        <sv:value>admin</sv:value>
+      </sv:property>
+      <sv:property sv:name="mgnl:created" sv:type="Date">
+        <sv:value>2015-03-25T15:16:46.117+01:00</sv:value>
+      </sv:property>
+      <sv:property sv:name="mgnl:createdBy" sv:type="String">
+        <sv:value>superuser</sv:value>
+      </sv:property>
+      <sv:property sv:name="mgnl:lastModified" sv:type="Date">
+        <sv:value>2015-04-02T11:14:56.787+02:00</sv:value>
+      </sv:property>
+      <sv:property sv:name="mgnl:lastModifiedBy" sv:type="String">
+        <sv:value>superuser</sv:value>
+      </sv:property>
+      <sv:node sv:name="main">
+        <sv:property sv:name="jcr:primaryType" sv:type="Name">
+          <sv:value>mgnl:contentNode</sv:value>
+        </sv:property>
+        <sv:property sv:name="jcr:uuid" sv:type="String">
+          <sv:value>f5184b2e-d69d-4424-a2fb-4074cc4689ed</sv:value>
+        </sv:property>
+        <sv:property sv:name="class" sv:type="String">
+          <sv:value>info.magnolia.ui.api.app.SubAppDescriptor</sv:value>
+        </sv:property>
+        <sv:property sv:name="jcr:createdBy" sv:type="String">
+          <sv:value>admin</sv:value>
+        </sv:property>
+        <sv:property sv:name="mgnl:created" sv:type="Date">
+          <sv:value>2015-03-25T15:16:51.198+01:00</sv:value>
+        </sv:property>
+        <sv:property sv:name="mgnl:createdBy" sv:type="String">
+          <sv:value>superuser</sv:value>
+        </sv:property>
+        <sv:property sv:name="mgnl:lastModified" sv:type="Date">
+          <sv:value>2015-04-07T16:08:55.998+02:00</sv:value>
+        </sv:property>
+        <sv:property sv:name="mgnl:lastModifiedBy" sv:type="String">
+          <sv:value>superuser</sv:value>
+        </sv:property>
+        <sv:property sv:name="subAppClass" sv:type="String">
+          <sv:value>de.neoskop.magnolia.dependencymanager.subapps.OrphanedAssetsSubApp</sv:value>
+        </sv:property>
+        <sv:node sv:name="actions">
+          <sv:property sv:name="jcr:primaryType" sv:type="Name">
+            <sv:value>mgnl:contentNode</sv:value>
+          </sv:property>
+          <sv:property sv:name="jcr:mixinTypes" sv:type="Name" sv:multiple="true">
+            <sv:value>mix:lockable</sv:value>
+          </sv:property>
+          <sv:property sv:name="jcr:uuid" sv:type="String">
+            <sv:value>4cd82c41-bfa3-4b75-9da8-c68d044d59bb</sv:value>
+          </sv:property>
+          <sv:property sv:name="jcr:createdBy" sv:type="String">
+            <sv:value>admin</sv:value>
+          </sv:property>
+          <sv:property sv:name="mgnl:activationStatus" sv:type="Boolean">
+            <sv:value>false</sv:value>
+          </sv:property>
+          <sv:property sv:name="mgnl:created" sv:type="Date">
+            <sv:value>2015-04-07T16:06:50.849+02:00</sv:value>
+          </sv:property>
+          <sv:property sv:name="mgnl:createdBy" sv:type="String">
+            <sv:value>superuser</sv:value>
+          </sv:property>
+          <sv:property sv:name="mgnl:lastActivated" sv:type="Date">
+            <sv:value>2015-04-07T16:06:51.080+02:00</sv:value>
+          </sv:property>
+          <sv:property sv:name="mgnl:lastActivatedBy" sv:type="String">
+            <sv:value>superuser</sv:value>
+          </sv:property>
+          <sv:property sv:name="mgnl:lastModified" sv:type="Date">
+            <sv:value>2015-04-07T16:07:20.801+02:00</sv:value>
+          </sv:property>
+          <sv:property sv:name="mgnl:lastModifiedBy" sv:type="String">
+            <sv:value>superuser</sv:value>
+          </sv:property>
+          <sv:node sv:name="confirmDeletion">
+            <sv:property sv:name="jcr:primaryType" sv:type="Name">
+              <sv:value>mgnl:contentNode</sv:value>
+            </sv:property>
+            <sv:property sv:name="jcr:mixinTypes" sv:type="Name" sv:multiple="true">
+              <sv:value>mix:lockable</sv:value>
+            </sv:property>
+            <sv:property sv:name="jcr:uuid" sv:type="String">
+              <sv:value>3efd79ce-1d08-4bb5-8cfa-ac489e32f92a</sv:value>
+            </sv:property>
+            <sv:property sv:name="class" sv:type="String">
+              <sv:value>info.magnolia.ui.framework.action.ConfirmationActionDefinition</sv:value>
+            </sv:property>
+            <sv:property sv:name="icon" sv:type="String">
+              <sv:value>icon-delete</sv:value>
+            </sv:property>
+            <sv:property sv:name="jcr:createdBy" sv:type="String">
+              <sv:value>admin</sv:value>
+            </sv:property>
+            <sv:property sv:name="mgnl:activationStatus" sv:type="Boolean">
+              <sv:value>false</sv:value>
+            </sv:property>
+            <sv:property sv:name="mgnl:created" sv:type="Date">
+              <sv:value>2015-04-07T16:06:50.849+02:00</sv:value>
+            </sv:property>
+            <sv:property sv:name="mgnl:createdBy" sv:type="String">
+              <sv:value>superuser</sv:value>
+            </sv:property>
+            <sv:property sv:name="mgnl:lastActivated" sv:type="Date">
+              <sv:value>2015-04-07T16:06:51.162+02:00</sv:value>
+            </sv:property>
+            <sv:property sv:name="mgnl:lastActivatedBy" sv:type="String">
+              <sv:value>superuser</sv:value>
+            </sv:property>
+            <sv:property sv:name="mgnl:lastModified" sv:type="Date">
+              <sv:value>2015-04-07T16:09:18.520+02:00</sv:value>
+            </sv:property>
+            <sv:property sv:name="mgnl:lastModifiedBy" sv:type="String">
+              <sv:value>superuser</sv:value>
+            </sv:property>
+            <sv:property sv:name="successActionName" sv:type="String">
+              <sv:value>delete</sv:value>
+            </sv:property>
+            <sv:node sv:name="availability">
+              <sv:property sv:name="jcr:primaryType" sv:type="Name">
+                <sv:value>mgnl:contentNode</sv:value>
+              </sv:property>
+              <sv:property sv:name="jcr:uuid" sv:type="String">
+                <sv:value>e9505120-3ce3-4a03-9e9b-411dcb045f85</sv:value>
+              </sv:property>
+              <sv:property sv:name="jcr:createdBy" sv:type="String">
+                <sv:value>admin</sv:value>
+              </sv:property>
+              <sv:property sv:name="mgnl:activationStatus" sv:type="Boolean">
+                <sv:value>false</sv:value>
+              </sv:property>
+              <sv:property sv:name="mgnl:created" sv:type="Date">
+                <sv:value>2015-04-07T16:06:50.849+02:00</sv:value>
+              </sv:property>
+              <sv:property sv:name="mgnl:createdBy" sv:type="String">
+                <sv:value>superuser</sv:value>
+              </sv:property>
+              <sv:property sv:name="mgnl:lastActivated" sv:type="Date">
+                <sv:value>2015-04-07T16:06:51.162+02:00</sv:value>
+              </sv:property>
+              <sv:property sv:name="mgnl:lastActivatedBy" sv:type="String">
+                <sv:value>superuser</sv:value>
+              </sv:property>
+              <sv:property sv:name="mgnl:lastModified" sv:type="Date">
+                <sv:value>2015-04-07T16:07:20.801+02:00</sv:value>
+              </sv:property>
+              <sv:property sv:name="mgnl:lastModifiedBy" sv:type="String">
+                <sv:value>superuser</sv:value>
+              </sv:property>
+              <sv:property sv:name="multiple" sv:type="String">
+                <sv:value>true</sv:value>
+              </sv:property>
+              <sv:property sv:name="writePermissionRequired" sv:type="Boolean">
+                <sv:value>true</sv:value>
+              </sv:property>
+              <sv:node sv:name="rules">
+                <sv:property sv:name="jcr:primaryType" sv:type="Name">
+                  <sv:value>mgnl:contentNode</sv:value>
+                </sv:property>
+                <sv:property sv:name="jcr:mixinTypes" sv:type="Name" sv:multiple="true">
+                  <sv:value>mix:lockable</sv:value>
+                </sv:property>
+                <sv:property sv:name="jcr:uuid" sv:type="String">
+                  <sv:value>9b6397c7-dcb0-4650-b734-3a11cb3dc68a</sv:value>
+                </sv:property>
+                <sv:property sv:name="jcr:createdBy" sv:type="String">
+                  <sv:value>admin</sv:value>
+                </sv:property>
+                <sv:property sv:name="mgnl:activationStatus" sv:type="Boolean">
+                  <sv:value>false</sv:value>
+                </sv:property>
+                <sv:property sv:name="mgnl:created" sv:type="Date">
+                  <sv:value>2015-04-07T16:06:50.849+02:00</sv:value>
+                </sv:property>
+                <sv:property sv:name="mgnl:createdBy" sv:type="String">
+                  <sv:value>superuser</sv:value>
+                </sv:property>
+                <sv:property sv:name="mgnl:lastActivated" sv:type="Date">
+                  <sv:value>2015-04-07T16:06:51.164+02:00</sv:value>
+                </sv:property>
+                <sv:property sv:name="mgnl:lastActivatedBy" sv:type="String">
+                  <sv:value>superuser</sv:value>
+                </sv:property>
+                <sv:property sv:name="mgnl:lastModified" sv:type="Date">
+                  <sv:value>2015-04-07T16:07:20.801+02:00</sv:value>
+                </sv:property>
+                <sv:property sv:name="mgnl:lastModifiedBy" sv:type="String">
+                  <sv:value>superuser</sv:value>
+                </sv:property>
+                <sv:node sv:name="IsNotDeletedRule">
+                  <sv:property sv:name="jcr:primaryType" sv:type="Name">
+                    <sv:value>mgnl:contentNode</sv:value>
+                  </sv:property>
+                  <sv:property sv:name="jcr:mixinTypes" sv:type="Name" sv:multiple="true">
+                    <sv:value>mix:lockable</sv:value>
+                  </sv:property>
+                  <sv:property sv:name="jcr:uuid" sv:type="String">
+                    <sv:value>3e7b3d5c-1e30-4c2e-a8b7-3aeb3dc8a82f</sv:value>
+                  </sv:property>
+                  <sv:property sv:name="implementationClass" sv:type="String">
+                    <sv:value>info.magnolia.ui.framework.availability.IsNotDeletedRule</sv:value>
+                  </sv:property>
+                  <sv:property sv:name="jcr:createdBy" sv:type="String">
+                    <sv:value>admin</sv:value>
+                  </sv:property>
+                  <sv:property sv:name="mgnl:activationStatus" sv:type="Boolean">
+                    <sv:value>false</sv:value>
+                  </sv:property>
+                  <sv:property sv:name="mgnl:created" sv:type="Date">
+                    <sv:value>2015-04-07T16:06:50.849+02:00</sv:value>
+                  </sv:property>
+                  <sv:property sv:name="mgnl:createdBy" sv:type="String">
+                    <sv:value>superuser</sv:value>
+                  </sv:property>
+                  <sv:property sv:name="mgnl:lastActivated" sv:type="Date">
+                    <sv:value>2015-04-07T16:06:51.165+02:00</sv:value>
+                  </sv:property>
+                  <sv:property sv:name="mgnl:lastActivatedBy" sv:type="String">
+                    <sv:value>superuser</sv:value>
+                  </sv:property>
+                  <sv:property sv:name="mgnl:lastModified" sv:type="Date">
+                    <sv:value>2015-04-07T16:07:20.801+02:00</sv:value>
+                  </sv:property>
+                  <sv:property sv:name="mgnl:lastModifiedBy" sv:type="String">
+                    <sv:value>superuser</sv:value>
+                  </sv:property>
+                </sv:node>
+              </sv:node>
+            </sv:node>
+          </sv:node>
+          <sv:node sv:name="delete">
+            <sv:property sv:name="jcr:primaryType" sv:type="Name">
+              <sv:value>mgnl:contentNode</sv:value>
+            </sv:property>
+            <sv:property sv:name="jcr:mixinTypes" sv:type="Name" sv:multiple="true">
+              <sv:value>mix:lockable</sv:value>
+            </sv:property>
+            <sv:property sv:name="jcr:uuid" sv:type="String">
+              <sv:value>658c3b2d-0e3c-4642-a172-53f1e5b38373</sv:value>
+            </sv:property>
+            <sv:property sv:name="class" sv:type="String">
+              <sv:value>info.magnolia.ui.framework.action.MarkNodeAsDeletedActionDefinition</sv:value>
+            </sv:property>
+            <sv:property sv:name="command" sv:type="String">
+              <sv:value>markAsDeleted</sv:value>
+            </sv:property>
+            <sv:property sv:name="jcr:createdBy" sv:type="String">
+              <sv:value>admin</sv:value>
+            </sv:property>
+            <sv:property sv:name="mgnl:activationStatus" sv:type="Boolean">
+              <sv:value>false</sv:value>
+            </sv:property>
+            <sv:property sv:name="mgnl:created" sv:type="Date">
+              <sv:value>2015-04-07T16:06:50.849+02:00</sv:value>
+            </sv:property>
+            <sv:property sv:name="mgnl:createdBy" sv:type="String">
+              <sv:value>superuser</sv:value>
+            </sv:property>
+            <sv:property sv:name="mgnl:lastActivated" sv:type="Date">
+              <sv:value>2015-04-07T16:06:51.212+02:00</sv:value>
+            </sv:property>
+            <sv:property sv:name="mgnl:lastActivatedBy" sv:type="String">
+              <sv:value>superuser</sv:value>
+            </sv:property>
+            <sv:property sv:name="mgnl:lastModified" sv:type="Date">
+              <sv:value>2015-04-07T16:07:20.801+02:00</sv:value>
+            </sv:property>
+            <sv:property sv:name="mgnl:lastModifiedBy" sv:type="String">
+              <sv:value>superuser</sv:value>
+            </sv:property>
+          </sv:node>
+        </sv:node>
+      </sv:node>
+    </sv:node>
+  </sv:node>
 </sv:node>

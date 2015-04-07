@@ -2,20 +2,17 @@ package de.neoskop.magnolia.dependencymanager.services;
 
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
+import de.neoskop.magnolia.dependencymanager.util.AssetHolder;
+import de.neoskop.magnolia.dependencymanager.util.NodeHolder;
 import info.magnolia.cms.util.QueryUtil;
-import info.magnolia.commands.CommandsManager;
-import info.magnolia.commands.impl.MarkNodeAsDeletedCommand;
-import info.magnolia.context.Context;
-import info.magnolia.context.MgnlContext;
-import info.magnolia.dam.api.Asset;
-import info.magnolia.dam.api.AssetProvider;
 import info.magnolia.dam.api.AssetProviderRegistry;
-import info.magnolia.dam.api.ItemKey;
 import info.magnolia.dam.jcr.DamConstants;
 import info.magnolia.dam.jcr.JcrAsset;
 import info.magnolia.dam.jcr.JcrAssetProvider;
 import info.magnolia.jcr.util.NodeTypes;
 import info.magnolia.repository.RepositoryConstants;
+import info.magnolia.ui.vaadin.integration.contentconnector.ContentConnector;
+import info.magnolia.ui.vaadin.integration.contentconnector.JcrContentConnector;
 import org.apache.commons.lang3.StringUtils;
 
 import javax.inject.Inject;
@@ -28,25 +25,34 @@ import java.util.stream.Collectors;
 
 public class ContentDependencyServiceImpl implements ContentDependencyService {
 	private final AssetProviderRegistry assetProviderRegistry;
-	private final CommandsManager commandsManager;
+	private final JcrContentConnector contentConnector;
 
 	@Inject
-	public ContentDependencyServiceImpl(AssetProviderRegistry assetProviderRegistry, CommandsManager commandsManager) {
+	public ContentDependencyServiceImpl(AssetProviderRegistry assetProviderRegistry, ContentConnector contentConnector) {
 		this.assetProviderRegistry = assetProviderRegistry;
-		this.commandsManager = commandsManager;
+		this.contentConnector = (JcrContentConnector) contentConnector;
 	}
 
-	public Map<NodeHolder, Set<Node>> retrieveDependentResources(String pageNodePath, boolean includeSubpages)
+	public Map<NodeHolder, Set<Node>> retrieveDependentResourcesOfPage(String nodePath, boolean includeSubpages)
 			throws RepositoryException {
-		Session session = MgnlContext.getInstance().getJCRSession(RepositoryConstants.WEBSITE);
-		Node pageNode = session.getNode(pageNodePath);
-		Set<Node> childNodes = retrieveAllDescendants(pageNode);
+		Node node = retrieveNodeFromPath(nodePath);
+		Set<Node> childNodes = retrieveAllDescendants(node);
 
 		if (!includeSubpages) {
-			pruneSubpages(pageNode, childNodes);
+			pruneSubpages(node, childNodes);
 		}
 
 		return findDependendantResources(childNodes);
+	}
+
+	public Set<NodeHolder> retrieveDependentResourcesOfAsset(String nodePath) throws RepositoryException {
+		Node node = retrieveNodeFromPath(nodePath);
+		return retrieveDependentPages(node);
+	}
+
+	private Node retrieveNodeFromPath(String pageNodePath) throws RepositoryException {
+		Object itemId = contentConnector.getItemIdByUrlFragment(pageNodePath);
+		return (Node) contentConnector.getItem(itemId).getJcrItem();
 	}
 
 	@Override
@@ -85,12 +91,6 @@ public class ContentDependencyServiceImpl implements ContentDependencyService {
 		return assets;
 	}
 
-	@Override
-	public void deleteAndPublishAssets(Set<ItemKey> selectedAssetUuids) throws RepositoryException {
-		Set<ItemKey> deletedAssetsUUIDs = sendCommandForAssets("markAsDeleted", retrieveAssetsByUUIDs(selectedAssetUuids));
-		sendCommandForAssets("activate", retrieveAssetsByUUIDs(deletedAssetsUUIDs));
-	}
-
 	private void filterUsedAssets(Set<AssetHolder> assets) throws RepositoryException {
 		for (Iterator<AssetHolder> iterator = assets.iterator(); iterator.hasNext(); ) {
 			AssetHolder asset = iterator.next();
@@ -102,47 +102,6 @@ public class ContentDependencyServiceImpl implements ContentDependencyService {
 				iterator.remove();
 			}
 		}
-	}
-
-	@Override
-	public void markAssetsDeleted(Set<ItemKey> selectedAssetUuids) throws RepositoryException {
-		Set<Asset> assets = retrieveAssetsByUUIDs(selectedAssetUuids);
-		sendCommandForAssets("markAsDeleted", assets);
-	}
-
-	private Set<ItemKey> sendCommandForAssets(String command, Set<Asset> assets) throws RepositoryException {
-		Set<ItemKey> deletedAssetUUIDs = Sets.newHashSet();
-
-		for (Asset asset : assets) {
-			if (asset instanceof JcrAsset) {
-				Node node = ((JcrAsset) asset).getNode();
-
-				Map<String, Object> params = new HashMap<>();
-				params.put(Context.ATTRIBUTE_REPOSITORY, node.getSession().getWorkspace().getName());
-				params.put(Context.ATTRIBUTE_PATH, node.getParent().getPath());
-				params.put(Context.ATTRIBUTE_UUID, node.getParent().getIdentifier());
-				params.put(MarkNodeAsDeletedCommand.DELETED_NODE_PROP_NAME, node.getName());
-
-				try {
-					commandsManager.executeCommand(command, params);
-					deletedAssetUUIDs.add(asset.getItemKey());
-				} catch (Exception e) {
-					e.printStackTrace();
-				}
-			}
-		}
-
-		return deletedAssetUUIDs;
-	}
-
-	private Set<Asset> retrieveAssetsByUUIDs(Set<ItemKey> selectedAssetUuids) {
-		return selectedAssetUuids.stream().map(ik -> {
-			try {
-				return assetProviderRegistry.getProviderFor(ik).getAsset(ik);
-			} catch (AssetProvider.AssetNotFoundException e) {
-				return null;
-			}
-		}).filter(a -> a != null).collect(Collectors.toSet());
 	}
 
 	private Set<AssetHolder> retrieveAllAssets() throws RepositoryException {

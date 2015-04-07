@@ -3,23 +3,20 @@ package de.neoskop.magnolia.dependencymanager.actions;
 import com.mycila.inject.internal.guava.collect.Sets;
 import com.vaadin.data.Item;
 import de.neoskop.magnolia.dependencymanager.services.ContentDependencyService;
-import de.neoskop.magnolia.dependencymanager.services.NodeHolder;
-import info.magnolia.context.MgnlContext;
+import de.neoskop.magnolia.dependencymanager.util.NodeHolder;
 import info.magnolia.i18nsystem.SimpleTranslator;
-import info.magnolia.repository.RepositoryConstants;
 import info.magnolia.ui.api.action.ActionExecutor;
 import info.magnolia.ui.api.context.UiContext;
 import info.magnolia.ui.framework.action.ConfirmationAction;
 import info.magnolia.ui.framework.action.ConfirmationActionDefinition;
 import info.magnolia.ui.vaadin.integration.contentconnector.ContentConnector;
 import info.magnolia.ui.vaadin.integration.contentconnector.JcrContentConnector;
+import info.magnolia.ui.vaadin.integration.jcr.JcrNodeAdapter;
 
 import javax.inject.Inject;
 import javax.jcr.Node;
-import javax.jcr.Session;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 public class ConfirmationWithDependenciesAction extends ConfirmationAction {
 
@@ -45,28 +42,24 @@ public class ConfirmationWithDependenciesAction extends ConfirmationAction {
 
 	@Override
 	protected String getConfirmationMessage() throws Exception {
-		String confirmationMessage = super.getConfirmationMessage();
+		final StringBuilder confirmationMessageBuilder = new StringBuilder(super.getConfirmationMessage());
 		Set<NodeHolder> dependentPages = Sets.newHashSet();
 
 		for (Item item : items) {
-			Object itemId = contentConnector.getItemId(item);
-			String path = contentConnector.getItemUrlFragment(itemId);
-			Session session = MgnlContext.getInstance().getJCRSession(RepositoryConstants.WEBSITE);
-			Node node = session.getNode(path);
-			Set<NodeHolder> dependentPagesMap = contentDependencyService.retrieveDependentPages(node);
-			dependentPages.addAll(dependentPagesMap);
+			if (item instanceof  JcrNodeAdapter) {
+				Set<NodeHolder> dependentPagesMap = contentDependencyService.retrieveDependentPages(((JcrNodeAdapter) item).getJcrItem());
+				dependentPages.addAll(dependentPagesMap);
+			}
 		}
 
 		if (!dependentPages.isEmpty()) {
-			confirmationMessage += " " + i18n.translate("pages.browser.actions.confirmDeletion.depedenciesExist", dependentPages.size());
-			confirmationMessage += "<ul>";
-			confirmationMessage +=	String.join("\n", dependentPages.stream().map(a -> {
-				return "<li><pre>" + a.getPath() + "</pre></li>";
-			}).collect(Collectors.toList()));
-			confirmationMessage += "</ul>";
+			confirmationMessageBuilder.append(" ").append(i18n.translate("pages.browser.actions.confirmDeletion.depedenciesExist"));
+			confirmationMessageBuilder.append("<ul>");
+			dependentPages.stream().forEach(a -> confirmationMessageBuilder.append("<li><pre>").append(a.getPath()).append("</pre></li>"));
+			confirmationMessageBuilder.append("</ul>");
 		}
 
-		return confirmationMessage;
+		return confirmationMessageBuilder.toString();
 	}
 
 }

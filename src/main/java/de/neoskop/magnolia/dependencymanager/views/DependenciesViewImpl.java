@@ -5,20 +5,16 @@ import com.mycila.inject.internal.guava.collect.Sets;
 import com.vaadin.data.Item;
 import com.vaadin.server.Sizeable.Unit;
 import com.vaadin.ui.*;
-import de.neoskop.magnolia.dependencymanager.services.ContentDependencyService;
-import de.neoskop.magnolia.dependencymanager.services.NodeHolder;
+import de.neoskop.magnolia.dependencymanager.util.NodeHolder;
 import info.magnolia.i18nsystem.SimpleTranslator;
-import info.magnolia.ui.api.location.LocationController;
-import info.magnolia.ui.api.view.View;
-import info.magnolia.ui.contentapp.detail.DetailLocation;
-import info.magnolia.ui.contentapp.detail.DetailView;
 
+import javax.inject.Inject;
 import javax.jcr.Node;
 import javax.jcr.RepositoryException;
 import java.util.Map;
 import java.util.Set;
 
-public class DependentAssetsView implements View {
+public class DependenciesViewImpl implements DependenciesView {
 	private static final long serialVersionUID = 520774958678054473L;
 	private static final String TYPE_PROPERTY = "type";
 	private static final String PATH_PROPERTY = "path";
@@ -27,16 +23,14 @@ public class DependentAssetsView implements View {
 	private VerticalLayout layout = new VerticalLayout();
 	private HorizontalLayout toolbar = new HorizontalLayout();
 	private Table table = new Table();
-	private CheckBox checkbox = new CheckBox("Include subpages");
-	private ContentDependencyService contentDependencyService;
+	private CheckBox checkbox = new CheckBox();
 	private SimpleTranslator i18n;
 	private String nodePath;
-	private LocationController locationController;
+	private Listener listener;
 
-	public DependentAssetsView(SimpleTranslator i18n, ContentDependencyService contentDependencyService, LocationController locationController) {
+	@Inject
+	public DependenciesViewImpl(SimpleTranslator i18n) {
 		this.i18n = i18n;
-		this.contentDependencyService = contentDependencyService;
-		this.locationController = locationController;
 
 		layout.setSizeFull();
 		layout.addStyleName("workbench");
@@ -54,12 +48,8 @@ public class DependentAssetsView implements View {
 
 		table.addItemClickListener(e -> {
 			if (e.isDoubleClick()) {
-				Item clickedItem = e.getItem();
-				Boolean isPage = (Boolean) ((Label) clickedItem.getItemProperty(TYPE_PROPERTY).getValue()).getData();
-				String appName = isPage ? "pages" : "assets";
-				String nodePath = (String) clickedItem.getItemProperty(PATH_PROPERTY).getValue();
-				DetailLocation targetLocation = new DetailLocation(appName, "detail", DetailView.ViewType.EDIT, nodePath, "");
-				locationController.goTo(targetLocation);
+				NodeHolder node = (NodeHolder) e.getItem().getItemProperty(TYPE_PROPERTY).getValue();
+				listener.onEdit(node);
 			}
 		});
 
@@ -67,7 +57,8 @@ public class DependentAssetsView implements View {
 			table.setColumnHeader(pid, i18n.translate("pages.dependencies.headers." + pid));
 		});
 
-		checkbox.addValueChangeListener(e -> update());
+		checkbox.addValueChangeListener(e -> listener.onFilterSubitemsChange(checkbox.getValue()));
+		checkbox.setCaption(i18n.translate("dependencies.includesubitems"));
 
 		toolbar.setWidth(100, Unit.PERCENTAGE);
 		toolbar.addComponent(checkbox);
@@ -78,15 +69,8 @@ public class DependentAssetsView implements View {
 		layout.setExpandRatio(table, 1);
 	}
 
-	public void update() {
-		Map<NodeHolder, Set<Node>> dependencies;
-
-		try {
-			dependencies = contentDependencyService.retrieveDependentResources(getNodePath(), showDependenciesOfSubpages());
-		} catch (RepositoryException e) {
-			return;
-		}
-
+	@Override
+	public void refresh(Map<NodeHolder, Set<Node>> dependencies) {
 		table.removeAllItems();
 
 		for (NodeHolder node : dependencies.keySet()) {
@@ -94,7 +78,7 @@ public class DependentAssetsView implements View {
 				Object newItemId = table.addItem();
 				Item newRow = table.getItem(newItemId);
 				Label label = new Label();
-				label.setData(new Boolean(node.isPage()));
+				label.setData(node);
 				label.addStyleName(getIcon(node));
 				newRow.getItemProperty(TYPE_PROPERTY).setValue(label);
 
@@ -113,8 +97,24 @@ public class DependentAssetsView implements View {
 		}
 	}
 
-	private boolean showDependenciesOfSubpages() {
-		return checkbox.getValue();
+	@Override
+	public void refresh(Set<NodeHolder> dependencies) {
+		table.removeAllItems();
+
+		for (NodeHolder node : dependencies) {
+			try {
+				Object newItemId = table.addItem();
+				Item newRow = table.getItem(newItemId);
+				Label label = new Label();
+				label.setData(node);
+				label.addStyleName(getIcon(node));
+				newRow.getItemProperty(TYPE_PROPERTY).setValue(label);
+
+				newRow.getItemProperty(PATH_PROPERTY).setValue(node.toString());
+			} catch (UnsupportedOperationException | RepositoryException e) {
+				e.printStackTrace();
+			}
+		}
 	}
 
 	private String getIcon(NodeHolder node) throws RepositoryException {
@@ -136,5 +136,10 @@ public class DependentAssetsView implements View {
 
 	public void setNodePath(String nodePath) {
 		this.nodePath = nodePath;
+	}
+
+	@Override
+	public void setListener(Listener listener) {
+		this.listener = listener;
 	}
 }

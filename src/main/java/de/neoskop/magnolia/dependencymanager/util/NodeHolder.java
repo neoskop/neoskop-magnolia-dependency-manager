@@ -1,4 +1,4 @@
-package de.neoskop.magnolia.dependencymanager.services;
+package de.neoskop.magnolia.dependencymanager.util;
 
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;

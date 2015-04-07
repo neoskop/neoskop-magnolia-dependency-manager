@@ -1,7 +1,8 @@
 package de.neoskop.magnolia.dependencymanager.subapps;
 
-import de.neoskop.magnolia.dependencymanager.services.ContentDependencyService;
-import de.neoskop.magnolia.dependencymanager.views.DependentAssetsView;
+import com.vaadin.data.Item;
+import de.neoskop.magnolia.dependencymanager.presenter.DependenciesPresenter;
+import de.neoskop.magnolia.dependencymanager.views.DependenciesView;
 import info.magnolia.context.MgnlContext;
 import info.magnolia.event.EventBus;
 import info.magnolia.i18nsystem.SimpleTranslator;
@@ -10,33 +11,32 @@ import info.magnolia.ui.api.app.SubAppContext;
 import info.magnolia.ui.api.event.AdmincentralEventBus;
 import info.magnolia.ui.api.event.ContentChangedEvent;
 import info.magnolia.ui.api.location.Location;
-import info.magnolia.ui.api.location.LocationController;
 import info.magnolia.ui.contentapp.detail.DetailLocation;
 import info.magnolia.ui.framework.app.BaseSubApp;
 import info.magnolia.ui.vaadin.integration.contentconnector.ContentConnector;
+import info.magnolia.ui.vaadin.integration.contentconnector.JcrContentConnector;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.inject.Inject;
 import javax.inject.Named;
-import javax.jcr.Node;
 import javax.jcr.RepositoryException;
-import javax.jcr.Session;
 
-public class DependantAssetsSubApp extends BaseSubApp<DependentAssetsView> {
+public class DependantAssetsSubApp extends BaseSubApp<DependenciesView> {
 	private static final Logger log = LoggerFactory.getLogger(DependantAssetsSubApp.class);
 	private SimpleTranslator i18n;
-	private Node node;
 	private EventBus adminCentralEventBus;
-	private ContentConnector contentConnector;
+	private JcrContentConnector contentConnector;
+	private final DependenciesPresenter presenter;
 	private String caption;
 
 	@Inject
-	public DependantAssetsSubApp(SubAppContext subAppContext, ContentDependencyService contentDependencyService, SimpleTranslator i18n, @Named(AdmincentralEventBus.NAME) EventBus adminCentralEventBus, ContentConnector contentConnector, LocationController locationController) {
-		super(subAppContext, new DependentAssetsView(i18n, contentDependencyService, locationController));
+	public DependantAssetsSubApp(SubAppContext subAppContext, SimpleTranslator i18n, @Named(AdmincentralEventBus.NAME) EventBus adminCentralEventBus, ContentConnector contentConnector, DependenciesPresenter presenter) {
+		super(subAppContext, presenter.start());
 		this.i18n = i18n;
 		this.adminCentralEventBus = adminCentralEventBus;
-		this.contentConnector = contentConnector;
+		this.contentConnector = (JcrContentConnector) contentConnector;
+		this.presenter = presenter;
 		bindHandlers();
 	}
 
@@ -50,15 +50,19 @@ public class DependantAssetsSubApp extends BaseSubApp<DependentAssetsView> {
 	}
 
 	@Override
-	public DependentAssetsView start(Location location) {
+	public DependenciesView start(Location location) {
 		super.start(location);
-		updateContent(location);
+		presenter.setLocation(location);
+		presenter.refresh();
+		updateCaption(location);
 		return getView();
 	}
 
 	@Override
 	public void locationChanged(Location location) {
-		updateContent(location);
+		presenter.setLocation(location);
+		presenter.refresh();
+		updateCaption(location);
 	}
 
 	@Override
@@ -73,37 +77,28 @@ public class DependantAssetsSubApp extends BaseSubApp<DependentAssetsView> {
 		return currentDetailLocation.getNodePath().equals(detailLocation.getNodePath());
 	}
 
-	private void updateContent(Location location) {
+	private void updateCaption(Location location) {
 		DetailLocation detailLocation = DetailLocation.wrap(location);
+		Object itemId = contentConnector.getItemIdByUrlFragment(detailLocation.getNodePath());
 
 		try {
-			Session session = MgnlContext.getInstance().getJCRSession(RepositoryConstants.WEBSITE);
-			node = session.getNode(detailLocation.getNodePath());
-			DependentAssetsView view = getView();
-			view.setNodePath(detailLocation.getNodePath());
-			view.update();
-			setCaption(node.getName());
+			setCaption(contentConnector.getItem(itemId).getJcrItem().getName());
 		} catch (RepositoryException e) {
-			getSubAppContext().close();
+			e.printStackTrace();
 		}
 	}
 
 	private void bindHandlers() {
-		adminCentralEventBus.addHandler(ContentChangedEvent.class, new ContentChangedEvent.Handler() {
-
-			@Override
-			public void onContentChanged(ContentChangedEvent event) {
-
-				if (contentConnector.canHandleItem(event.getItemId())) {
-					// Check if the node still exist
-					try {
-						String currentNodePath = getCurrentLocation().getNodePath();
-						if (!MgnlContext.getJCRSession(RepositoryConstants.WEBSITE).nodeExists(currentNodePath)) {
-							getSubAppContext().close();
-						}
-					} catch (RepositoryException e) {
-						log.warn("Could not determine if currently edited page exists", e);
+		adminCentralEventBus.addHandler(ContentChangedEvent.class, event -> {
+			if (contentConnector.canHandleItem(event.getItemId())) {
+				// Check if the node still exist
+				try {
+					String currentNodePath = getCurrentLocation().getNodePath();
+					if (!MgnlContext.getJCRSession(RepositoryConstants.WEBSITE).nodeExists(currentNodePath)) {
+						getSubAppContext().close();
 					}
+				} catch (RepositoryException e) {
+					log.warn("Could not determine if currently edited page exists", e);
 				}
 			}
 		});
