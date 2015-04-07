@@ -19,6 +19,7 @@ import javax.jcr.Node;
 import javax.jcr.Session;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 public class ConfirmationWithDependenciesAction extends ConfirmationAction {
 
@@ -45,19 +46,24 @@ public class ConfirmationWithDependenciesAction extends ConfirmationAction {
 	@Override
 	protected String getConfirmationMessage() throws Exception {
 		String confirmationMessage = super.getConfirmationMessage();
-		Set<NodeHolder> dependentAssets = Sets.newHashSet();
+		Set<NodeHolder> dependentPages = Sets.newHashSet();
 
 		for (Item item : items) {
 			Object itemId = contentConnector.getItemId(item);
 			String path = contentConnector.getItemUrlFragment(itemId);
 			Session session = MgnlContext.getInstance().getJCRSession(RepositoryConstants.WEBSITE);
 			Node node = session.getNode(path);
-			Set<NodeHolder> dependentAssetMap = contentDependencyService.retrieveDependentPages(node);
-			dependentAssets.addAll(dependentAssetMap);
+			Set<NodeHolder> dependentPagesMap = contentDependencyService.retrieveDependentPages(node);
+			dependentPages.addAll(dependentPagesMap);
 		}
 
-		if (!dependentAssets.isEmpty()) {
-			confirmationMessage += " " + i18n.translate("pages.browser.actions.confirmDeletion.depedenciesExist", dependentAssets.size());
+		if (!dependentPages.isEmpty()) {
+			confirmationMessage += " " + i18n.translate("pages.browser.actions.confirmDeletion.depedenciesExist", dependentPages.size());
+			confirmationMessage += "<ul>";
+			confirmationMessage +=	String.join("\n", dependentPages.stream().map(a -> {
+				return "<li><pre>" + a.getPath() + "</pre></li>";
+			}).collect(Collectors.toList()));
+			confirmationMessage += "</ul>";
 		}
 
 		return confirmationMessage;
