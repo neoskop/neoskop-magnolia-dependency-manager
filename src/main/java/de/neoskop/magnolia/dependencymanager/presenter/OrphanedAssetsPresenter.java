@@ -1,6 +1,7 @@
 package de.neoskop.magnolia.dependencymanager.presenter;
 
 import com.google.common.collect.Lists;
+import de.neoskop.magnolia.dependencymanager.services.OrphanedAssetsService;
 import de.neoskop.magnolia.dependencymanager.util.AssetHolder;
 import de.neoskop.magnolia.dependencymanager.services.ContentDependencyService;
 import de.neoskop.magnolia.dependencymanager.views.OrphanedAssetsView;
@@ -26,20 +27,20 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 public class OrphanedAssetsPresenter implements OrphanedAssetsView.Listener {
-	private final ContentDependencyService contentDependencyService;
 	private final AssetProviderRegistry assetProviderRegistry;
 	private final LocationController locationController;
 	private final ActionExecutor actionExecutor;
 	private OrphanedAssetsView view;
+	private final OrphanedAssetsService orphanedAssetsService;
 	private Set<ItemKey> selectedAssetUuids;
 	private String filter;
 
 	@Inject
-	public OrphanedAssetsPresenter(OrphanedAssetsView view, ContentDependencyService contentDependencyService,
+	public OrphanedAssetsPresenter(OrphanedAssetsView view, OrphanedAssetsService orphanedAssetsService,
 								   AssetProviderRegistry assetProviderRegistry, LocationController locationController,
 								   ActionExecutor actionExecutor) {
 		this.view = view;
-		this.contentDependencyService = contentDependencyService;
+		this.orphanedAssetsService = orphanedAssetsService;
 		this.assetProviderRegistry = assetProviderRegistry;
 		this.locationController = locationController;
 		this.actionExecutor = actionExecutor;
@@ -55,7 +56,7 @@ public class OrphanedAssetsPresenter implements OrphanedAssetsView.Listener {
 		List<Asset> orphanedAssets = Lists.newArrayList();
 
 		try {
-			Set<AssetHolder> holders = contentDependencyService.retrieveOrphanedAssets(filter);
+			Set<AssetHolder> holders = orphanedAssetsService.retrieveOrphanedAssets(filter);
 			orphanedAssets.addAll(holders.stream().map(AssetHolder::getAsset).collect(Collectors.toList()));
 		} catch (RepositoryException e) {
 			e.printStackTrace();

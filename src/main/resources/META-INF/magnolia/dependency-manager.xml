@@ -16,6 +16,10 @@
 			<implementation>de.neoskop.magnolia.dependencymanager.services.ContentDependencyServiceImpl</implementation>
 		</component>
 		<component>
+			<type>de.neoskop.magnolia.dependencymanager.services.OrphanedAssetsService</type>
+			<implementation>de.neoskop.magnolia.dependencymanager.services.OrphanedAssetsServiceImpl</implementation>
+		</component>
+		<component>
 			<type>de.neoskop.magnolia.dependencymanager.views.OrphanedAssetsView</type>
 			<implementation>de.neoskop.magnolia.dependencymanager.views.OrphanedAssetsViewImpl</implementation>
 		</component>

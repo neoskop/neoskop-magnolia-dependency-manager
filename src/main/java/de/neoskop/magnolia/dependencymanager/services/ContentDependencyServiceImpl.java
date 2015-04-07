@@ -2,34 +2,25 @@ package de.neoskop.magnolia.dependencymanager.services;
 
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
-import de.neoskop.magnolia.dependencymanager.util.AssetHolder;
 import de.neoskop.magnolia.dependencymanager.util.NodeHolder;
 import info.magnolia.cms.util.QueryUtil;
-import info.magnolia.dam.api.AssetProviderRegistry;
 import info.magnolia.dam.jcr.DamConstants;
-import info.magnolia.dam.jcr.JcrAsset;
-import info.magnolia.dam.jcr.JcrAssetProvider;
 import info.magnolia.jcr.util.NodeTypes;
 import info.magnolia.repository.RepositoryConstants;
 import info.magnolia.ui.vaadin.integration.contentconnector.ContentConnector;
 import info.magnolia.ui.vaadin.integration.contentconnector.JcrContentConnector;
-import org.apache.commons.lang3.StringUtils;
 
 import javax.inject.Inject;
 import javax.jcr.*;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.regex.PatternSyntaxException;
-import java.util.stream.Collectors;
 
 public class ContentDependencyServiceImpl implements ContentDependencyService {
-	private final AssetProviderRegistry assetProviderRegistry;
 	private final JcrContentConnector contentConnector;
 
 	@Inject
-	public ContentDependencyServiceImpl(AssetProviderRegistry assetProviderRegistry, ContentConnector contentConnector) {
-		this.assetProviderRegistry = assetProviderRegistry;
+	public ContentDependencyServiceImpl(ContentConnector contentConnector) {
 		this.contentConnector = (JcrContentConnector) contentConnector;
 	}
 
@@ -69,50 +60,6 @@ public class ContentDependencyServiceImpl implements ContentDependencyService {
 			if (!parentPage.getPath().equals(pageNode.getPath())) {
 				result.add(new NodeHolder(parentPage, true));
 			}
-		}
-
-		return result;
-	}
-
-	@Override
-	public Set<AssetHolder> retrieveOrphanedAssets(String filter) throws RepositoryException {
-		Set<AssetHolder> assets = retrieveAllAssets();
-
-		if (StringUtils.isNotBlank(filter)) {
-			try {
-				final Pattern filterPattern = Pattern.compile(".*" + filter + ".*", Pattern.CASE_INSENSITIVE);
-				assets = assets.stream().filter(a -> filterPattern.matcher(a.getAsset().getPath()).matches()).collect(Collectors.toSet());
-			} catch (PatternSyntaxException e) {
-				return Sets.newHashSet();
-			}
-		}
-
-		filterUsedAssets(assets);
-		return assets;
-	}
-
-	private void filterUsedAssets(Set<AssetHolder> assets) throws RepositoryException {
-		for (Iterator<AssetHolder> iterator = assets.iterator(); iterator.hasNext(); ) {
-			AssetHolder asset = iterator.next();
-			String uuid = asset.getAsset().getItemKey().getAssetId();
-			String query = "SELECT * FROM [nt:base] AS node WHERE CONTAINS(node.*, '" + uuid + "')";
-			NodeIterator nodes = QueryUtil.search(RepositoryConstants.WEBSITE, query, "JCR-SQL2", "nt:base");
-
-			if (nodes.hasNext()) {
-				iterator.remove();
-			}
-		}
-	}
-
-	private Set<AssetHolder> retrieveAllAssets() throws RepositoryException {
-		Set<AssetHolder> result = new TreeSet<>();
-		String query = "SELECT * FROM [mgnl:asset]";
-		NodeIterator nodes = QueryUtil.search(DamConstants.WORKSPACE, query, "JCR-SQL2", "mgnl:asset");
-
-		while (nodes.hasNext()) {
-			Node node = nodes.nextNode();
-			JcrAssetProvider assetProvider = (JcrAssetProvider) assetProviderRegistry.getProviderById("jcr");
-			result.add(new AssetHolder(new JcrAsset(assetProvider, node)));
 		}
 
 		return result;

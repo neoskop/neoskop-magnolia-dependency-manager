@@ -30,13 +30,4 @@ public interface ContentDependencyService {
 	 * @throws RepositoryException when executing JCR-SQL query fails
 	 */
 	Set<NodeHolder> retrieveDependentPages(Node pageNode) throws RepositoryException;
-
-	/**
-	 * Retrieves assets which are not linked by any page
-	 *
-	 * @param filter a RegEx pattern to filter path for
-	 * @return a set of assets (wrapped as {@link AssetHolder})
-	 * @throws RepositoryException when executing of any JCR-SQL query fails
-	 */
-	Set<AssetHolder> retrieveOrphanedAssets(String filter) throws RepositoryException;
 }
