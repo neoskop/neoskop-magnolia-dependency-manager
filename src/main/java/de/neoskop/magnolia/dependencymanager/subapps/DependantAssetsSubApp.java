@@ -14,15 +14,12 @@ import info.magnolia.ui.vaadin.integration.contentconnector.ContentConnector;
 import info.magnolia.ui.vaadin.integration.contentconnector.JcrContentConnector;
 import info.magnolia.ui.vaadin.integration.jcr.JcrItemAdapter;
 import info.magnolia.ui.vaadin.integration.jcr.JcrItemId;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import javax.inject.Inject;
 import javax.inject.Named;
 import javax.jcr.RepositoryException;
 
 public class DependantAssetsSubApp extends BaseSubApp<DependenciesView> {
-	private static final Logger log = LoggerFactory.getLogger(DependantAssetsSubApp.class);
 	private SimpleTranslator i18n;
 	private EventBus adminCentralEventBus;
 	private JcrContentConnector contentConnector;

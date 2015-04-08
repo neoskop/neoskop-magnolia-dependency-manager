@@ -48,16 +48,11 @@ public class DependenciesViewImpl implements DependenciesView {
 			}
 		});
 
-		table.setCellStyleGenerator(new Table.CellStyleGenerator() {
-			@Override
-			public String getStyle(Table source, Object itemId, Object propertyId) {
-				if (propertyId == null && itemId != null) {
-					final Item item = source.getContainerDataSource().getItem(itemId);
-					final NodeHolder node = (NodeHolder) ((Label) item.getItemProperty(PATH_PROPERTY).getValue()).getData();
-					return getIcon(node);
-				}
-				return null;
+		table.setCellStyleGenerator((source, itemId, propertyId) -> {
+			if (propertyId == null && itemId != null) {
+				return "icon-file-webpage";
 			}
+			return null;
 		});
 
 		table.setColumnHeader(PATH_PROPERTY, i18n.translate("pages.dependencies.headers.path"));
@@ -116,14 +111,6 @@ public class DependenciesViewImpl implements DependenciesView {
 			} catch (UnsupportedOperationException e) {
 				e.printStackTrace();
 			}
-		}
-	}
-
-	private String getIcon(NodeHolder node) {
-		if (node.isPage()) {
-			return "icon-file-webpage";
-		} else {
-			return "icon-assets-app";
 		}
 	}
 
