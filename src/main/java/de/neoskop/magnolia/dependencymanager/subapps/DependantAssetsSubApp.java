@@ -1,12 +1,9 @@
 package de.neoskop.magnolia.dependencymanager.subapps;
 
-import com.vaadin.data.Item;
 import de.neoskop.magnolia.dependencymanager.presenter.DependenciesPresenter;
 import de.neoskop.magnolia.dependencymanager.views.DependenciesView;
-import info.magnolia.context.MgnlContext;
 import info.magnolia.event.EventBus;
 import info.magnolia.i18nsystem.SimpleTranslator;
-import info.magnolia.repository.RepositoryConstants;
 import info.magnolia.ui.api.app.SubAppContext;
 import info.magnolia.ui.api.event.AdmincentralEventBus;
 import info.magnolia.ui.api.event.ContentChangedEvent;
@@ -15,6 +12,8 @@ import info.magnolia.ui.contentapp.detail.DetailLocation;
 import info.magnolia.ui.framework.app.BaseSubApp;
 import info.magnolia.ui.vaadin.integration.contentconnector.ContentConnector;
 import info.magnolia.ui.vaadin.integration.contentconnector.JcrContentConnector;
+import info.magnolia.ui.vaadin.integration.jcr.JcrItemAdapter;
+import info.magnolia.ui.vaadin.integration.jcr.JcrItemId;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -90,15 +89,14 @@ public class DependantAssetsSubApp extends BaseSubApp<DependenciesView> {
 
 	private void bindHandlers() {
 		adminCentralEventBus.addHandler(ContentChangedEvent.class, event -> {
+			// Check if the node still exist
 			if (contentConnector.canHandleItem(event.getItemId())) {
-				// Check if the node still exist
-				try {
-					String currentNodePath = getCurrentLocation().getNodePath();
-					if (!MgnlContext.getJCRSession(RepositoryConstants.WEBSITE).nodeExists(currentNodePath)) {
-						getSubAppContext().close();
-					}
-				} catch (RepositoryException e) {
-					log.warn("Could not determine if currently edited page exists", e);
+				String currentNodePath = getCurrentLocation().getNodePath();
+				JcrItemId itemId = contentConnector.getItemIdByUrlFragment(currentNodePath);
+				JcrItemAdapter item = contentConnector.getItem(itemId);
+
+				if (item == null) {
+					getSubAppContext().close();
 				}
 			}
 		});
