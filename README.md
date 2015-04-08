@@ -46,7 +46,6 @@ mvn release:prepare
 mvn release:perform
 ```
 
-Mehr Informationen zur Benutzung
 
 [1]: https://www.magnolia-cms.com
 [2]: http://maven.neoskop.io
