@@ -19,8 +19,6 @@ import java.util.List;
 import java.util.Set;
 
 public class ConfirmationWithDependenciesAction extends ConfirmationAction {
-
-	private JcrContentConnector contentConnector;
 	private ContentDependencyService contentDependencyService;
 	private SimpleTranslator i18n;
 	private List<? extends Item> items;
@@ -28,7 +26,6 @@ public class ConfirmationWithDependenciesAction extends ConfirmationAction {
 	public ConfirmationWithDependenciesAction(ConfirmationActionDefinition definition, Item item, UiContext uiContext, ActionExecutor actionExecutor, SimpleTranslator i18n, ContentConnector contentConnector, ContentDependencyService contentDependencyService) {
 		super(definition, item, uiContext, actionExecutor, i18n, contentConnector);
 		this.contentDependencyService = contentDependencyService;
-		this.contentConnector = (JcrContentConnector) contentConnector;
 	}
 
 	@Inject
@@ -37,7 +34,6 @@ public class ConfirmationWithDependenciesAction extends ConfirmationAction {
 		this.items = items;
 		this.i18n = i18n;
 		this.contentDependencyService = contentDependencyService;
-		this.contentConnector = (JcrContentConnector) contentConnector;
 	}
 
 	@Override
@@ -53,7 +49,7 @@ public class ConfirmationWithDependenciesAction extends ConfirmationAction {
 		}
 
 		if (!dependentPages.isEmpty()) {
-			confirmationMessageBuilder.append(" ").append(i18n.translate("pages.browser.actions.confirmDeletion.depedenciesExist"));
+			confirmationMessageBuilder.append(" ").append(i18n.translate("pages.browser.actions.confirmDeletion.dependenciesExist"));
 			confirmationMessageBuilder.append("<ul>");
 			dependentPages.stream().forEach(a -> confirmationMessageBuilder.append("<li><pre>").append(a.getPath()).append("</pre></li>"));
 			confirmationMessageBuilder.append("</ul>");

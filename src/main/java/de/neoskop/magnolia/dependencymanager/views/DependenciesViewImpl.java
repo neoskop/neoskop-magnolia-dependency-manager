@@ -76,7 +76,7 @@ public class DependenciesViewImpl implements DependenciesView {
 	}
 
 	@Override
-	public void refresh(Map<NodeHolder, Set<Node>> dependencies) {
+	public void refresh(Map<NodeHolder, Set<NodeHolder>> dependencies) {
 		table.removeAllItems();
 
 		for (NodeHolder node : dependencies.keySet()) {
@@ -89,8 +89,8 @@ public class DependenciesViewImpl implements DependenciesView {
 
 				Set<String> pageNames = Sets.newHashSet();
 
-				for (Node page : dependencies.get(node)) {
-					pageNames.add(page.getName());
+				for (NodeHolder page : dependencies.get(node)) {
+					pageNames.add(page.getNode().getName());
 				}
 
 				newRow.getItemProperty(PAGES_PROPERTY).setValue(String.join(", ", pageNames));

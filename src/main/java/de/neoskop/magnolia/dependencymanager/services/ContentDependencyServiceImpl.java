@@ -1,10 +1,8 @@
 package de.neoskop.magnolia.dependencymanager.services;
 
-import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import de.neoskop.magnolia.dependencymanager.util.NodeHolder;
 import info.magnolia.cms.util.QueryUtil;
-import info.magnolia.dam.jcr.DamConstants;
 import info.magnolia.jcr.util.NodeTypes;
 import info.magnolia.repository.RepositoryConstants;
 import info.magnolia.ui.vaadin.integration.contentconnector.ContentConnector;
@@ -13,8 +11,7 @@ import info.magnolia.ui.vaadin.integration.contentconnector.JcrContentConnector;
 import javax.inject.Inject;
 import javax.jcr.*;
 import java.util.*;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 public class ContentDependencyServiceImpl implements ContentDependencyService {
 	private final JcrContentConnector contentConnector;
@@ -24,16 +21,34 @@ public class ContentDependencyServiceImpl implements ContentDependencyService {
 		this.contentConnector = (JcrContentConnector) contentConnector;
 	}
 
-	public Map<NodeHolder, Set<Node>> retrieveDependentResourcesOfPage(String nodePath, boolean includeSubpages)
+	public Map<NodeHolder, Set<NodeHolder>> retrieveDependentResourcesOfPage(String nodePath, boolean includeSubpages)
 			throws RepositoryException {
 		Node node = retrieveNodeFromPath(nodePath);
-		Set<Node> childNodes = retrieveAllDescendants(node);
+		Set<NodeHolder> pages = Sets.newHashSet(new NodeHolder(node, true));
+		Map<NodeHolder, Set<NodeHolder>> result = new HashMap<>();
 
-		if (!includeSubpages) {
-			pruneSubpages(node, childNodes);
+		if (includeSubpages) {
+			pages.addAll(retrieveSubpagesOf(node));
 		}
 
-		return findDependendantResources(childNodes);
+		for (NodeHolder page : pages) {
+			Set<NodeHolder> dependentPages = retrieveDependentPages(page.getNode());
+
+			dependentPages.forEach(dep -> {
+				if (result.containsKey(dep)) {
+					result.get(dep).add(page);
+				} else {
+					result.put(dep, Sets.newHashSet(page));
+				}
+			});
+		}
+
+		return result;
+	}
+
+	private Set<NodeHolder> retrieveSubpagesOf(Node node) throws RepositoryException {
+		Set<NodeHolder> descendants = retrieveAllDescendants(node);
+		return descendants.stream().filter(d -> d.isPage()).collect(Collectors.toSet());
 	}
 
 	public Set<NodeHolder> retrieveDependentResourcesOfAsset(String nodePath) throws RepositoryException {
@@ -65,81 +80,17 @@ public class ContentDependencyServiceImpl implements ContentDependencyService {
 		return result;
 	}
 
-	private Set<Node> retrieveAllDescendants(Node parent) throws RepositoryException {
-		HashSet<Node> result = Sets.newHashSet();
+	private Set<NodeHolder> retrieveAllDescendants(Node parent) throws RepositoryException {
+		HashSet<NodeHolder> result = Sets.newHashSet();
 		NodeIterator nodeIterator = parent.getNodes();
 
 		while (nodeIterator.hasNext()) {
 			Node childNode = nodeIterator.nextNode();
-			result.add(childNode);
+			result.add(new NodeHolder(childNode, childNode.isNodeType(NodeTypes.Page.NAME)));
 			result.addAll(retrieveAllDescendants(childNode));
 		}
 
 		return result;
-	}
-
-	private Map<NodeHolder, Set<Node>> findDependendantResources(Set<Node> childNodes) throws RepositoryException {
-		Map<NodeHolder, Set<Node>> result = Maps.newHashMap();
-
-		for (Node childNode : childNodes) {
-			PropertyIterator propertiyIt = childNode.getProperties();
-
-			while (propertiyIt.hasNext()) {
-				Property property = propertiyIt.nextProperty();
-
-				if (property.getName().equalsIgnoreCase("jcr:uuid")) {
-					continue;
-				}
-
-				try {
-					String value = property.getString();
-
-					if (value.startsWith("jcr:")) {
-						findNodeByUUIDAndAddToResult(DamConstants.WORKSPACE, result, childNode,
-								value.substring(4));
-					} else if (value.matches("^\\w{8}(-\\w{4}){3}-\\w{12}?$")) {
-						findNodeByUUIDAndAddToResult(RepositoryConstants.WEBSITE, result, childNode, value);
-					} else {
-						checkRichtextDependencies(result, childNode, value);
-					}
-				} catch (ValueFormatException ignored) {
-				}
-			}
-		}
-
-		return result;
-	}
-
-	private void checkRichtextDependencies(Map<NodeHolder, Set<Node>> result, Node childNode, String value) throws RepositoryException {
-		Pattern uuidPattern = Pattern.compile("uuid:\\{(\\w{8}(-\\w{4}){3}-\\w{12}?)\\},repository:\\{(website|dam)\\}");
-		Matcher uuidMatcher = uuidPattern.matcher(value);
-
-		while (uuidMatcher.find()) {
-			findNodeByUUIDAndAddToResult(uuidMatcher.group(3), result, childNode, uuidMatcher.group(1));
-		}
-	}
-
-	private void findNodeByUUIDAndAddToResult(String workspace, Map<NodeHolder, Set<Node>> result, Node childNode, String uuid) throws RepositoryException {
-		String query = "select * from [nt:base] where [jcr:uuid] = '" + uuid + "'";
-		NodeIterator pageNodes = QueryUtil.search(workspace, query, "JCR-SQL2", "nt:base");
-
-		while (pageNodes.hasNext()) {
-			Node pageNode = pageNodes.nextNode();
-			Node parentPage = findNearestPageOfNode(childNode);
-			addNodeToResultMap(result, parentPage, pageNode);
-		}
-	}
-
-	private void addNodeToResultMap(Map<NodeHolder, Set<Node>> result, Node parentPage, Node node)
-			throws RepositoryException {
-		NodeHolder nodeHolder = new NodeHolder(node, node.isNodeType(NodeTypes.Page.NAME));
-
-		if (result.containsKey(nodeHolder)) {
-			Set<Node> listedNodes = result.get(nodeHolder);
-			listedNodes.add(parentPage);
-		} else {
-			result.put(nodeHolder, Sets.newHashSet(parentPage));
-		}
 	}
 
 	private Node findNearestPageOfNode(Node node) throws RepositoryException {
@@ -154,15 +105,5 @@ public class ContentDependencyServiceImpl implements ContentDependencyService {
 		}
 
 		throw new ItemNotFoundException();
-	}
-
-	private void pruneSubpages(Node pageNode, Set<Node> childNodes) throws RepositoryException {
-		for (Iterator<Node> iterator = childNodes.iterator(); iterator.hasNext(); ) {
-			Node childNode = iterator.next();
-
-			if (!findNearestPageOfNode(childNode).getPath().equalsIgnoreCase(pageNode.getPath())) {
-				iterator.remove();
-			}
-		}
 	}
 }

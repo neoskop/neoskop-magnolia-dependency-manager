@@ -50,7 +50,7 @@ public class DependenciesPresenter implements DependenciesView.Listener {
 			Node node = (Node) contentConnector.getItem(itemId).getJcrItem();
 
 			if (node.isNodeType(NodeTypes.Page.NAME)) {
-				Map<NodeHolder, Set<Node>> dependencies = contentDependencyService.retrieveDependentResourcesOfPage(detailLocation.getNodePath(), filterSubitems);
+				Map<NodeHolder, Set<NodeHolder>> dependencies = contentDependencyService.retrieveDependentResourcesOfPage(detailLocation.getNodePath(), filterSubitems);
 				view.refresh(dependencies);
 
 			} else {

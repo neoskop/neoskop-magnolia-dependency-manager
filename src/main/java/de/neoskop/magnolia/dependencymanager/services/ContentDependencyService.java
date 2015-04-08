@@ -22,7 +22,7 @@ public interface ContentDependencyService {
 	 * @return A map associating dependencies with a set of pages (which reference them)
 	 * @throws RepositoryException if the given node could not be found or no adjacent node with type mgnl:page could be found
 	 */
-	Map<NodeHolder, Set<Node>> retrieveDependentResourcesOfPage(String nodePath, boolean includeSubpages) throws RepositoryException;
+	Map<NodeHolder, Set<NodeHolder>> retrieveDependentResourcesOfPage(String nodePath, boolean includeSubpages) throws RepositoryException;
 
 	/**
 	 * Retrieves all pages the given asset depends upon
