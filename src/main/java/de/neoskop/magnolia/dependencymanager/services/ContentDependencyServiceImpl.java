@@ -126,13 +126,13 @@ public class ContentDependencyServiceImpl implements ContentDependencyService {
 		while (pageNodes.hasNext()) {
 			Node pageNode = pageNodes.nextNode();
 			Node parentPage = findNearestPageOfNode(childNode);
-			addNodeToResultMap(result, parentPage, pageNode, workspace.equals(RepositoryConstants.WEBSITE));
+			addNodeToResultMap(result, parentPage, pageNode);
 		}
 	}
 
-	private void addNodeToResultMap(Map<NodeHolder, Set<Node>> result, Node parentPage, Node node, boolean isPage)
+	private void addNodeToResultMap(Map<NodeHolder, Set<Node>> result, Node parentPage, Node node)
 			throws RepositoryException {
-		NodeHolder nodeHolder = new NodeHolder(node, isPage);
+		NodeHolder nodeHolder = new NodeHolder(node, node.isNodeType(NodeTypes.Page.NAME));
 
 		if (result.containsKey(nodeHolder)) {
 			Set<Node> listedNodes = result.get(nodeHolder);
