@@ -47,9 +47,9 @@ public class ContentDependencyServiceImpl implements ContentDependencyService {
 	}
 
 	@Override
-	public Set<NodeHolder> retrieveDependentPages(Node pageNode) throws RepositoryException {
+	public Set<NodeHolder> retrieveDependentPages(Node node) throws RepositoryException {
 		Set<NodeHolder> result = Sets.newHashSet();
-		String uuid = pageNode.getProperty("jcr:uuid").getString();
+		String uuid = node.getProperty("jcr:uuid").getString();
 
 		String query = "SELECT * FROM [nt:base] AS node WHERE CONTAINS(node.*, '" + uuid + "')";
 		NodeIterator nodes = QueryUtil.search(RepositoryConstants.WEBSITE, query, "JCR-SQL2", "nt:base");
@@ -57,7 +57,7 @@ public class ContentDependencyServiceImpl implements ContentDependencyService {
 		while (nodes.hasNext()) {
 			Node parentPage = findNearestPageOfNode(nodes.nextNode());
 
-			if (!parentPage.getPath().equals(pageNode.getPath())) {
+			if (!parentPage.getPath().equals(node.getPath())) {
 				result.add(new NodeHolder(parentPage, true));
 			}
 		}

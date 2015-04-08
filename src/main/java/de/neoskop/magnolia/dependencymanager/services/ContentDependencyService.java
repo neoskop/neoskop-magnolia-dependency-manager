@@ -1,6 +1,5 @@
 package de.neoskop.magnolia.dependencymanager.services;
 
-import de.neoskop.magnolia.dependencymanager.util.AssetHolder;
 import de.neoskop.magnolia.dependencymanager.util.NodeHolder;
 
 import javax.jcr.Node;
@@ -8,26 +7,38 @@ import javax.jcr.RepositoryException;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * Service to retrieve resources (pages and assets) that depend on other resources
+ *
+ * @author Arne Diekmann
+ * @since 1.0.0
+ */
 public interface ContentDependencyService {
 	/**
-	 * Retrieves all assets and pages the given asset or page or any child nodes depend upon
+	 * Retrieves all assets and pages the given page or any child nodes depend upon
 	 *
-	 * @param nodePath           The path of the node to retrieve all dependencies for
+	 * @param nodePath        The path of the node to retrieve all dependencies for
 	 * @param includeSubpages if true all dependencies of sub pages are gathered as well
-	 * @return A map associating pages with adjacent dependencies
+	 * @return A map associating dependencies with a set of pages (which reference them)
 	 * @throws RepositoryException if the given node could not be found or no adjacent node with type mgnl:page could be found
 	 */
 	Map<NodeHolder, Set<Node>> retrieveDependentResourcesOfPage(String nodePath, boolean includeSubpages) throws RepositoryException;
 
-	/* TODO: Doku! */
+	/**
+	 * Retrieves all pages the given asset depends upon
+	 *
+	 * @param nodePath The path of the node to retrieve all dependencies for
+	 * @return a set of dependent pages
+	 * @throws RepositoryException if the given node could not be found or execution of the JCR-SQL query failed
+	 */
 	Set<NodeHolder> retrieveDependentResourcesOfAsset(String nodePath) throws RepositoryException;
 
 	/**
-	 * Retrieves all pages that link to <code>pageNode</code>.
+	 * Retrieves all pages that link to <code>node</code>.
 	 *
-	 * @param pageNode the node of the page to check links for
+	 * @param node the node of the resource to check links for
 	 * @return a set of page nodes (wrapped as {@link NodeHolder})
 	 * @throws RepositoryException when executing JCR-SQL query fails
 	 */
-	Set<NodeHolder> retrieveDependentPages(Node pageNode) throws RepositoryException;
+	Set<NodeHolder> retrieveDependentPages(Node node) throws RepositoryException;
 }

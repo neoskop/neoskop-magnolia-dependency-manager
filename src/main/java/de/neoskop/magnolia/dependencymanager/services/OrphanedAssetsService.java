@@ -6,7 +6,10 @@ import javax.jcr.RepositoryException;
 import java.util.Set;
 
 /**
- * Created by caffeine on 07.04.15.
+ * Service to retrieve assets which are not referenced by any page
+ *
+ * @author Arne Diekmann
+ * @since 1.0.3
  */
 public interface OrphanedAssetsService {
 	/**
