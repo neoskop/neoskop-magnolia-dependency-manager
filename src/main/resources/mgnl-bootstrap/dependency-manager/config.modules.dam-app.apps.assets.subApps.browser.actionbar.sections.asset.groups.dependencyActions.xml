@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sv:node sv:name="dependencyActions" xmlns:sv="http://www.jcp.org/jcr/sv/1.0"
+		 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+	<sv:property sv:name="jcr:primaryType" sv:type="Name">
+		<sv:value>mgnl:contentNode</sv:value>
+	</sv:property>
+	<sv:property sv:name="jcr:uuid" sv:type="String">
+		<sv:value>4c71b0c0-63d4-42cf-beba-4c7d46127aa6</sv:value>
+	</sv:property>
+	<sv:property sv:name="jcr:createdBy" sv:type="String">
+		<sv:value>admin</sv:value>
+	</sv:property>
+	<sv:property sv:name="mgnl:activationStatus" sv:type="Boolean">
+		<sv:value>false</sv:value>
+	</sv:property>
+	<sv:property sv:name="mgnl:created" sv:type="Date">
+		<sv:value>2015-04-07T13:48:26.409+02:00</sv:value>
+	</sv:property>
+	<sv:property sv:name="mgnl:createdBy" sv:type="String">
+		<sv:value>superuser</sv:value>
+	</sv:property>
+	<sv:property sv:name="mgnl:lastActivated" sv:type="Date">
+		<sv:value>2015-04-07T13:48:26.411+02:00</sv:value>
+	</sv:property>
+	<sv:property sv:name="mgnl:lastActivatedBy" sv:type="String">
+		<sv:value>superuser</sv:value>
+	</sv:property>
+	<sv:property sv:name="mgnl:lastModified" sv:type="Date">
+		<sv:value>2015-04-07T13:49:19.053+02:00</sv:value>
+	</sv:property>
+	<sv:property sv:name="mgnl:lastModifiedBy" sv:type="String">
+		<sv:value>superuser</sv:value>
+	</sv:property>
+	<sv:node sv:name="items">
+		<sv:property sv:name="jcr:primaryType" sv:type="Name">
+			<sv:value>mgnl:contentNode</sv:value>
+		</sv:property>
+		<sv:property sv:name="jcr:uuid" sv:type="String">
+			<sv:value>e22db39e-a34c-4569-9ffe-b7e40d5a43ce</sv:value>
+		</sv:property>
+		<sv:property sv:name="jcr:createdBy" sv:type="String">
+			<sv:value>admin</sv:value>
+		</sv:property>
+		<sv:property sv:name="mgnl:activationStatus" sv:type="Boolean">
+			<sv:value>false</sv:value>
+		</sv:property>
+		<sv:property sv:name="mgnl:created" sv:type="Date">
+			<sv:value>2015-04-07T13:48:26.409+02:00</sv:value>
+		</sv:property>
+		<sv:property sv:name="mgnl:createdBy" sv:type="String">
+			<sv:value>superuser</sv:value>
+		</sv:property>
+		<sv:property sv:name="mgnl:lastActivated" sv:type="Date">
+			<sv:value>2015-04-07T13:48:26.416+02:00</sv:value>
+		</sv:property>
+		<sv:property sv:name="mgnl:lastActivatedBy" sv:type="String">
+			<sv:value>superuser</sv:value>
+		</sv:property>
+		<sv:property sv:name="mgnl:lastModified" sv:type="Date">
+			<sv:value>2015-04-07T13:49:19.053+02:00</sv:value>
+		</sv:property>
+		<sv:property sv:name="mgnl:lastModifiedBy" sv:type="String">
+			<sv:value>superuser</sv:value>
+		</sv:property>
+		<sv:node sv:name="viewDependencies">
+			<sv:property sv:name="jcr:primaryType" sv:type="Name">
+				<sv:value>mgnl:contentNode</sv:value>
+			</sv:property>
+			<sv:property sv:name="jcr:uuid" sv:type="String">
+				<sv:value>ba394fd7-ec73-4c1d-82aa-2b15ec8cbb02</sv:value>
+			</sv:property>
+			<sv:property sv:name="jcr:createdBy" sv:type="String">
+				<sv:value>admin</sv:value>
+			</sv:property>
+			<sv:property sv:name="mgnl:activationStatus" sv:type="Boolean">
+				<sv:value>false</sv:value>
+			</sv:property>
+			<sv:property sv:name="mgnl:created" sv:type="Date">
+				<sv:value>2015-04-07T13:48:26.409+02:00</sv:value>
+			</sv:property>
+			<sv:property sv:name="mgnl:createdBy" sv:type="String">
+				<sv:value>superuser</sv:value>
+			</sv:property>
+			<sv:property sv:name="mgnl:lastActivated" sv:type="Date">
+				<sv:value>2015-04-07T13:48:26.418+02:00</sv:value>
+			</sv:property>
+			<sv:property sv:name="mgnl:lastActivatedBy" sv:type="String">
+				<sv:value>superuser</sv:value>
+			</sv:property>
+			<sv:property sv:name="mgnl:lastModified" sv:type="Date">
+				<sv:value>2015-04-07T13:49:19.053+02:00</sv:value>
+			</sv:property>
+			<sv:property sv:name="mgnl:lastModifiedBy" sv:type="String">
+				<sv:value>superuser</sv:value>
+			</sv:property>
+		</sv:node>
+	</sv:node>
+</sv:node>

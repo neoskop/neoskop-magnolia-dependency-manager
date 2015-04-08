@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sv:node sv:name="dependencies" xmlns:sv="http://www.jcp.org/jcr/sv/1.0"
+		 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+	<sv:property sv:name="jcr:primaryType" sv:type="Name">
+		<sv:value>mgnl:contentNode</sv:value>
+	</sv:property>
+	<sv:property sv:name="jcr:uuid" sv:type="String">
+		<sv:value>03202fed-9954-477c-b8a7-4e0edaafb417</sv:value>
+	</sv:property>
+	<sv:property sv:name="class" sv:type="String">
+		<sv:value>info.magnolia.ui.contentapp.definition.ConfiguredContentSubAppDescriptor</sv:value>
+	</sv:property>
+	<sv:property sv:name="jcr:createdBy" sv:type="String">
+		<sv:value>admin</sv:value>
+	</sv:property>
+	<sv:property sv:name="label" sv:type="String">
+		<sv:value>pages.dependencies.label</sv:value>
+	</sv:property>
+	<sv:property sv:name="mgnl:activationStatus" sv:type="Boolean">
+		<sv:value>false</sv:value>
+	</sv:property>
+	<sv:property sv:name="mgnl:created" sv:type="Date">
+		<sv:value>2015-04-07T17:13:40.635+02:00</sv:value>
+	</sv:property>
+	<sv:property sv:name="mgnl:createdBy" sv:type="String">
+		<sv:value>superuser</sv:value>
+	</sv:property>
+	<sv:property sv:name="mgnl:lastActivated" sv:type="Date">
+		<sv:value>2015-04-07T17:13:40.646+02:00</sv:value>
+	</sv:property>
+	<sv:property sv:name="mgnl:lastActivatedBy" sv:type="String">
+		<sv:value>superuser</sv:value>
+	</sv:property>
+	<sv:property sv:name="mgnl:lastModified" sv:type="Date">
+		<sv:value>2015-04-07T17:14:13.827+02:00</sv:value>
+	</sv:property>
+	<sv:property sv:name="mgnl:lastModifiedBy" sv:type="String">
+		<sv:value>superuser</sv:value>
+	</sv:property>
+	<sv:property sv:name="subAppClass" sv:type="String">
+		<sv:value>de.neoskop.magnolia.dependencymanager.subapps.DependantAssetsSubApp</sv:value>
+	</sv:property>
+	<sv:node sv:name="contentConnector">
+		<sv:property sv:name="jcr:primaryType" sv:type="Name">
+			<sv:value>mgnl:contentNode</sv:value>
+		</sv:property>
+		<sv:property sv:name="jcr:uuid" sv:type="String">
+			<sv:value>0c335a4d-e8d1-4f47-b313-6d925ebc9a0a</sv:value>
+		</sv:property>
+		<sv:property sv:name="class" sv:type="String">
+			<sv:value>info.magnolia.ui.vaadin.integration.contentconnector.ConfiguredJcrContentConnectorDefinition
+			</sv:value>
+		</sv:property>
+		<sv:property sv:name="implementationClass" sv:type="String">
+			<sv:value>info.magnolia.ui.vaadin.integration.contentconnector.JcrContentConnector</sv:value>
+		</sv:property>
+		<sv:property sv:name="jcr:createdBy" sv:type="String">
+			<sv:value>admin</sv:value>
+		</sv:property>
+		<sv:property sv:name="mgnl:activationStatus" sv:type="Boolean">
+			<sv:value>false</sv:value>
+		</sv:property>
+		<sv:property sv:name="mgnl:created" sv:type="Date">
+			<sv:value>2015-04-07T17:13:40.635+02:00</sv:value>
+		</sv:property>
+		<sv:property sv:name="mgnl:createdBy" sv:type="String">
+			<sv:value>superuser</sv:value>
+		</sv:property>
+		<sv:property sv:name="mgnl:lastActivated" sv:type="Date">
+			<sv:value>2015-04-07T17:13:40.659+02:00</sv:value>
+		</sv:property>
+		<sv:property sv:name="mgnl:lastActivatedBy" sv:type="String">
+			<sv:value>superuser</sv:value>
+		</sv:property>
+		<sv:property sv:name="mgnl:lastModified" sv:type="Date">
+			<sv:value>2015-04-07T17:14:37.788+02:00</sv:value>
+		</sv:property>
+		<sv:property sv:name="mgnl:lastModifiedBy" sv:type="String">
+			<sv:value>superuser</sv:value>
+		</sv:property>
+		<sv:property sv:name="workspace" sv:type="String">
+			<sv:value>dam</sv:value>
+		</sv:property>
+	</sv:node>
+</sv:node>
