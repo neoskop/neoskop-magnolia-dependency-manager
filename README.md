@@ -15,7 +15,7 @@ Das Modul muss in der `pom.xml` des Magnolia-Projektes als Abhängigkeit hinzuge
 <dependency>
 	<groupId>de.neoskop.magnolia</groupId>
 	<artifactId>neoskop-magnolia-dependency-manager</artifactId>
-	<version>1.0.0</version>
+	<version>1.0.4</version>
 </dependency>
 ```
 
