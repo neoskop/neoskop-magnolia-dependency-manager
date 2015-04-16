@@ -17,9 +17,6 @@ import javax.jcr.RepositoryException;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Created by caffeine on 07.04.15.
- */
 public class DependenciesPresenter implements DependenciesView.Listener {
 	private final DependenciesView view;
 	private final LocationController locationController;
@@ -29,7 +26,8 @@ public class DependenciesPresenter implements DependenciesView.Listener {
 	private Location location;
 
 	@Inject
-	public DependenciesPresenter(DependenciesView view, LocationController locationController, ContentDependencyService contentDependencyService, ContentConnector contentConnector) {
+	public DependenciesPresenter(DependenciesView view, LocationController locationController,
+			ContentDependencyService contentDependencyService, ContentConnector contentConnector) {
 		this.view = view;
 		this.locationController = locationController;
 		this.contentDependencyService = contentDependencyService;
@@ -50,11 +48,13 @@ public class DependenciesPresenter implements DependenciesView.Listener {
 			Node node = (Node) contentConnector.getItem(itemId).getJcrItem();
 
 			if (node.isNodeType(NodeTypes.Page.NAME)) {
-				Map<NodeHolder, Set<NodeHolder>> dependencies = contentDependencyService.retrieveDependentResourcesOfPage(detailLocation.getNodePath(), filterSubitems);
+				Map<NodeHolder, Set<NodeHolder>> dependencies = contentDependencyService
+						.retrieveDependentResourcesOfPage(detailLocation.getNodePath(), filterSubitems);
 				view.refresh(dependencies);
 
 			} else {
-				Set<NodeHolder> dependencies = contentDependencyService.retrieveDependentResourcesOfAsset(detailLocation.getNodePath());
+				Set<NodeHolder> dependencies = contentDependencyService
+						.retrieveDependentResourcesOfAsset(detailLocation.getNodePath());
 				view.refresh(dependencies);
 			}
 		} catch (RepositoryException e) {
@@ -71,7 +71,8 @@ public class DependenciesPresenter implements DependenciesView.Listener {
 	@Override
 	public void onEdit(NodeHolder node) {
 		String appName = node.isPage() ? "pages" : "assets";
-		DetailLocation targetLocation = new DetailLocation(appName, "detail", DetailView.ViewType.EDIT, node.getPath(), "");
+		DetailLocation targetLocation = new DetailLocation(appName, "detail", DetailView.ViewType.EDIT, node.getPath(),
+				"");
 		locationController.goTo(targetLocation);
 	}
 

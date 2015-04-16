@@ -43,8 +43,6 @@ public class AssetHolder implements Comparable<AssetHolder> {
 
 	@Override
 	public int compareTo(AssetHolder o) {
-		return new CompareToBuilder()
-				.append(this.asset.getPath(), o.asset.getPath())
-				.toComparison();
+		return new CompareToBuilder().append(this.asset.getPath(), o.asset.getPath()).toComparison();
 	}
 }

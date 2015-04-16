@@ -1,10 +1,5 @@
 package de.neoskop.magnolia.dependencymanager.presenter;
 
-import com.google.common.collect.Lists;
-import de.neoskop.magnolia.dependencymanager.services.OrphanedAssetsService;
-import de.neoskop.magnolia.dependencymanager.util.AssetHolder;
-import de.neoskop.magnolia.dependencymanager.services.ContentDependencyService;
-import de.neoskop.magnolia.dependencymanager.views.OrphanedAssetsView;
 import info.magnolia.cms.beans.config.MIMEMapping;
 import info.magnolia.dam.api.Asset;
 import info.magnolia.dam.api.AssetProviderRegistry;
@@ -17,14 +12,22 @@ import info.magnolia.ui.api.location.LocationController;
 import info.magnolia.ui.contentapp.detail.DetailLocation;
 import info.magnolia.ui.contentapp.detail.DetailView;
 import info.magnolia.ui.vaadin.integration.jcr.JcrNodeAdapter;
-import org.apache.commons.lang.StringUtils;
+
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import javax.inject.Inject;
 import javax.jcr.Node;
 import javax.jcr.RepositoryException;
-import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
+
+import org.apache.commons.lang.StringUtils;
+
+import com.google.common.collect.Lists;
+
+import de.neoskop.magnolia.dependencymanager.services.OrphanedAssetsService;
+import de.neoskop.magnolia.dependencymanager.util.AssetHolder;
+import de.neoskop.magnolia.dependencymanager.views.OrphanedAssetsView;
 
 public class OrphanedAssetsPresenter implements OrphanedAssetsView.Listener {
 	private final AssetProviderRegistry assetProviderRegistry;
@@ -37,8 +40,8 @@ public class OrphanedAssetsPresenter implements OrphanedAssetsView.Listener {
 
 	@Inject
 	public OrphanedAssetsPresenter(OrphanedAssetsView view, OrphanedAssetsService orphanedAssetsService,
-								   AssetProviderRegistry assetProviderRegistry, LocationController locationController,
-								   ActionExecutor actionExecutor) {
+			AssetProviderRegistry assetProviderRegistry, LocationController locationController,
+			ActionExecutor actionExecutor) {
 		this.view = view;
 		this.orphanedAssetsService = orphanedAssetsService;
 		this.assetProviderRegistry = assetProviderRegistry;
@@ -116,7 +119,6 @@ public class OrphanedAssetsPresenter implements OrphanedAssetsView.Listener {
 				if (node.isNodeType(NodeTypes.Deleted.NAME)) {
 					return "icon-trash";
 				}
-
 
 			} catch (RepositoryException e) {
 				return icon;

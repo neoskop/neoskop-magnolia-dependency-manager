@@ -27,7 +27,9 @@ public class DependantAssetsSubApp extends BaseSubApp<DependenciesView> {
 	private String caption;
 
 	@Inject
-	public DependantAssetsSubApp(SubAppContext subAppContext, SimpleTranslator i18n, @Named(AdmincentralEventBus.NAME) EventBus adminCentralEventBus, ContentConnector contentConnector, DependenciesPresenter presenter) {
+	public DependantAssetsSubApp(SubAppContext subAppContext, SimpleTranslator i18n,
+			@Named(AdmincentralEventBus.NAME) EventBus adminCentralEventBus, ContentConnector contentConnector,
+			DependenciesPresenter presenter) {
 		super(subAppContext, presenter.start());
 		this.i18n = i18n;
 		this.adminCentralEventBus = adminCentralEventBus;
@@ -87,15 +89,15 @@ public class DependantAssetsSubApp extends BaseSubApp<DependenciesView> {
 	private void bindHandlers() {
 		adminCentralEventBus.addHandler(ContentChangedEvent.class, event -> {
 			// Check if the node still exist
-			if (contentConnector.canHandleItem(event.getItemId())) {
-				String currentNodePath = getCurrentLocation().getNodePath();
-				JcrItemId itemId = contentConnector.getItemIdByUrlFragment(currentNodePath);
-				JcrItemAdapter item = contentConnector.getItem(itemId);
+				if (contentConnector.canHandleItem(event.getItemId())) {
+					String currentNodePath = getCurrentLocation().getNodePath();
+					JcrItemId itemId = contentConnector.getItemIdByUrlFragment(currentNodePath);
+					JcrItemAdapter item = contentConnector.getItem(itemId);
 
-				if (item == null) {
-					getSubAppContext().close();
+					if (item == null) {
+						getSubAppContext().close();
+					}
 				}
-			}
-		});
+			});
 	}
 }

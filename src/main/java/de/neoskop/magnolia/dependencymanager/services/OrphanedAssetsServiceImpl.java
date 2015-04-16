@@ -21,9 +21,6 @@ import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 import java.util.stream.Collectors;
 
-/**
- * Created by caffeine on 07.04.15.
- */
 public class OrphanedAssetsServiceImpl implements OrphanedAssetsService {
 	private final AssetProviderRegistry assetProviderRegistry;
 

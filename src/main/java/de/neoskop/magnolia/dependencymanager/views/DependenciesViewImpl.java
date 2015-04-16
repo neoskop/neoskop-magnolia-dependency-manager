@@ -1,18 +1,24 @@
 package de.neoskop.magnolia.dependencymanager.views;
 
-import com.mycila.inject.internal.guava.collect.Sets;
-import com.vaadin.data.Item;
-import com.vaadin.server.Sizeable.Unit;
-import com.vaadin.ui.*;
-import de.neoskop.magnolia.dependencymanager.util.NodeHolder;
 import info.magnolia.i18nsystem.SimpleTranslator;
 import info.magnolia.ui.vaadin.grid.MagnoliaTable;
 
-import javax.inject.Inject;
-import javax.jcr.Node;
-import javax.jcr.RepositoryException;
 import java.util.Map;
 import java.util.Set;
+
+import javax.inject.Inject;
+import javax.jcr.RepositoryException;
+
+import com.mycila.inject.internal.guava.collect.Sets;
+import com.vaadin.data.Item;
+import com.vaadin.server.Sizeable.Unit;
+import com.vaadin.ui.CheckBox;
+import com.vaadin.ui.Component;
+import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.Label;
+import com.vaadin.ui.VerticalLayout;
+
+import de.neoskop.magnolia.dependencymanager.util.NodeHolder;
 
 public class DependenciesViewImpl implements DependenciesView {
 	private static final long serialVersionUID = 520774958678054473L;
@@ -43,7 +49,8 @@ public class DependenciesViewImpl implements DependenciesView {
 
 		table.addItemClickListener(e -> {
 			if (e.isDoubleClick()) {
-				NodeHolder node = (NodeHolder) ((Label) e.getItem().getItemProperty(PATH_PROPERTY).getValue()).getData();
+				NodeHolder node = (NodeHolder) ((Label) e.getItem().getItemProperty(PATH_PROPERTY).getValue())
+						.getData();
 				listener.onEdit(node);
 			}
 		});

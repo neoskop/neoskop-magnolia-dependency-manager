@@ -1,15 +1,12 @@
 package de.neoskop.magnolia.dependencymanager.views;
 
-import de.neoskop.magnolia.dependencymanager.util.NodeHolder;
 import info.magnolia.ui.api.view.View;
 
 import java.util.Map;
 import java.util.Set;
 
+import de.neoskop.magnolia.dependencymanager.util.NodeHolder;
 
-/**
- * Created by caffeine on 07.04.15.
- */
 public interface DependenciesView extends View {
 	void setListener(Listener listener);
 

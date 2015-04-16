@@ -1,10 +1,5 @@
 package de.neoskop.magnolia.dependencymanager.views;
 
-import com.vaadin.data.Item;
-import com.vaadin.server.Page;
-import com.vaadin.server.Page.Styles;
-import com.vaadin.server.Sizeable.Unit;
-import com.vaadin.ui.*;
 import info.magnolia.dam.api.Asset;
 import info.magnolia.dam.api.ItemKey;
 import info.magnolia.i18nsystem.SimpleTranslator;
@@ -13,10 +8,28 @@ import info.magnolia.ui.vaadin.grid.MagnoliaTable;
 import info.magnolia.ui.vaadin.gwt.client.actionbar.shared.ActionbarItem;
 import info.magnolia.ui.vaadin.icon.Icon;
 
-import javax.inject.Inject;
 import java.io.Serializable;
-import java.util.*;
+import java.util.Collections;
+import java.util.Date;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
+
+import javax.inject.Inject;
+
+import com.vaadin.data.Item;
+import com.vaadin.server.Page;
+import com.vaadin.server.Page.Styles;
+import com.vaadin.server.Sizeable.Unit;
+import com.vaadin.ui.Button;
+import com.vaadin.ui.Component;
+import com.vaadin.ui.CssLayout;
+import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.Label;
+import com.vaadin.ui.Table;
+import com.vaadin.ui.TextField;
+import com.vaadin.ui.VerticalLayout;
 
 public class OrphanedAssetsViewImpl implements OrphanedAssetsView, Serializable {
 	private static final long serialVersionUID = 1959126258247933086L;
@@ -67,7 +80,8 @@ public class OrphanedAssetsViewImpl implements OrphanedAssetsView, Serializable 
 			public String getStyle(Table source, Object itemId, Object propertyId) {
 				if (propertyId == null && itemId != null) {
 					final Item item = source.getContainerDataSource().getItem(itemId);
-					final ItemKey itemKey = (ItemKey) ((Label) item.getItemProperty(PATH_PROPERTY).getValue()).getData();
+					final ItemKey itemKey = (ItemKey) ((Label) item.getItemProperty(PATH_PROPERTY).getValue())
+							.getData();
 					return listener.getIcon(itemKey);
 				}
 				return null;
@@ -107,9 +121,12 @@ public class OrphanedAssetsViewImpl implements OrphanedAssetsView, Serializable 
 		workbench.addStyleName("workbench");
 
 		actionBar.addSection("main", i18n.translate("orphanedassets.app.actionBarSections.main"));
-		actionBar.addAction(new ActionbarItem("refresh", i18n.translate("orphanedassets.app.actions.refresh"), "icon-rotate-image-cw", "main"), "main");
-		actionBar.addAction(new ActionbarItem("remove", i18n.translate("orphanedassets.app.actions.remove"), "icon-delete", "remove"), "main");
-		actionBar.addAction(new ActionbarItem("edit", i18n.translate("orphanedassets.app.actions.edit"), "icon-edit", "asset"), "main");
+		actionBar.addAction(new ActionbarItem("refresh", i18n.translate("orphanedassets.app.actions.refresh"),
+				"icon-rotate-image-cw", "main"), "main");
+		actionBar.addAction(new ActionbarItem("remove", i18n.translate("orphanedassets.app.actions.remove"),
+				"icon-delete", "remove"), "main");
+		actionBar.addAction(new ActionbarItem("edit", i18n.translate("orphanedassets.app.actions.edit"), "icon-edit",
+				"asset"), "main");
 		actionBar.setActionEnabled("remove", false);
 		actionBar.setActionEnabled("edit", false);
 
@@ -176,17 +193,17 @@ public class OrphanedAssetsViewImpl implements OrphanedAssetsView, Serializable 
 
 		actionBar.addActionTriggerListener(event -> {
 			switch (event.getActionName()) {
-				case "main:refresh":
-					listener.onRefresh();
-					break;
+			case "main:refresh":
+				listener.onRefresh();
+				break;
 
-				case "main:remove":
-					listener.onMarkDelete();
-					break;
+			case "main:remove":
+				listener.onMarkDelete();
+				break;
 
-				case "main:edit":
-					listener.onEdit();
-					break;
+			case "main:edit":
+				listener.onEdit();
+				break;
 			}
 		});
 	}
