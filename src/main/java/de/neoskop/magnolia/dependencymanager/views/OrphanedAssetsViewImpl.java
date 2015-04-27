@@ -1,6 +1,5 @@
 package de.neoskop.magnolia.dependencymanager.views;
 
-import de.neoskop.magnolia.dependencymanager.util.NodeHolder;
 import info.magnolia.dam.api.Asset;
 import info.magnolia.dam.api.ItemKey;
 import info.magnolia.i18nsystem.SimpleTranslator;
@@ -36,6 +35,7 @@ public class OrphanedAssetsViewImpl implements OrphanedAssetsView, Serializable 
 	private static final long serialVersionUID = 1959126258247933086L;
 	private static final String PATH_PROPERTY = "path";
 	private static final String ASSET_NAME_PROPERTY = "assetname";
+	private static final String MIME_TYPE_PROPERTY = "mimetype";
 	private static final String LAST_MODIFICATION_PROPERTY = "lastmod";
 	private final CssLayout searchBox = new CssLayout();
 	private Listener listener;
@@ -62,6 +62,10 @@ public class OrphanedAssetsViewImpl implements OrphanedAssetsView, Serializable 
 		table.addContainerProperty(PATH_PROPERTY, Label.class, null);
 		table.setColumnExpandRatio(PATH_PROPERTY, 1);
 		table.setColumnHeader(PATH_PROPERTY, i18n.translate("orphanedassets.app.headers.path"));
+
+		table.addContainerProperty(MIME_TYPE_PROPERTY, String.class, null);
+		table.setColumnExpandRatio(MIME_TYPE_PROPERTY, 1);
+		table.setColumnHeader(MIME_TYPE_PROPERTY, i18n.translate("orphanedassets.app.headers.mimetype"));
 
 		table.addContainerProperty(LAST_MODIFICATION_PROPERTY, Date.class, null);
 		table.setColumnExpandRatio(LAST_MODIFICATION_PROPERTY, 1);
@@ -178,7 +182,7 @@ public class OrphanedAssetsViewImpl implements OrphanedAssetsView, Serializable 
 				} else if (value == null) {
 					items = Collections.emptySet();
 				} else {
-					items = new LinkedHashSet<Object>();
+					items = new LinkedHashSet<>();
 					items.add(value);
 				}
 
@@ -236,6 +240,7 @@ public class OrphanedAssetsViewImpl implements OrphanedAssetsView, Serializable 
 			newLabel.setData(a.getItemKey());
 			newRow.getItemProperty(PATH_PROPERTY).setValue(newLabel);
 			newRow.getItemProperty(ASSET_NAME_PROPERTY).setValue(a.getName());
+			newRow.getItemProperty(MIME_TYPE_PROPERTY).setValue(a.getMimeType());
 			newRow.getItemProperty(LAST_MODIFICATION_PROPERTY).setValue(a.getLastModified().getTime());
 		});
 	}
