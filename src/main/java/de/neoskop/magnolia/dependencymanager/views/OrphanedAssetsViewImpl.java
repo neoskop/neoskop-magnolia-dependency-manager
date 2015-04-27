@@ -1,5 +1,6 @@
 package de.neoskop.magnolia.dependencymanager.views;
 
+import de.neoskop.magnolia.dependencymanager.util.NodeHolder;
 import info.magnolia.dam.api.Asset;
 import info.magnolia.dam.api.ItemKey;
 import info.magnolia.i18nsystem.SimpleTranslator;
@@ -193,17 +194,23 @@ public class OrphanedAssetsViewImpl implements OrphanedAssetsView, Serializable 
 
 		actionBar.addActionTriggerListener(event -> {
 			switch (event.getActionName()) {
-			case "main:refresh":
-				listener.onRefresh();
-				break;
+				case "main:refresh":
+					listener.onRefresh();
+					break;
 
-			case "main:remove":
-				listener.onMarkDelete();
-				break;
+				case "main:remove":
+					listener.onMarkDelete();
+					break;
 
-			case "main:edit":
+				case "main:edit":
+					listener.onEdit();
+					break;
+			}
+		});
+
+		table.addItemClickListener(e -> {
+			if (e.isDoubleClick()) {
 				listener.onEdit();
-				break;
 			}
 		});
 	}
