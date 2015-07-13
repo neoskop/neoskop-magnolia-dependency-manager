@@ -15,8 +15,9 @@ import java.util.List;
  * the module descriptor xml.
  */
 public class DependencyManagerModuleVersionHandler extends DefaultModuleVersionHandler {
-	protected List<Task> getStartupTasks(InstallContext installContext) {
-		List<Task> tasks = new ArrayList<Task>(super.getStartupTasks(installContext));
+	@Override
+	protected List<Task> getExtraInstallTasks(InstallContext installContext) {
+		List<Task> tasks = new ArrayList<>(super.getStartupTasks(installContext));
 		tasks.add(new ModuleBootstrapTask());
 		return tasks;
 	}
