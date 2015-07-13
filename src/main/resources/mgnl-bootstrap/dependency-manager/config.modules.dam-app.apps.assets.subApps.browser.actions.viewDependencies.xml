@@ -11,7 +11,7 @@
 		<sv:value>de.neoskop.magnolia.dependencymanager.actions.DependenciesViewActionDefinition</sv:value>
 	</sv:property>
 	<sv:property sv:name="extends" sv:type="String">
-		<sv:value>../edit</sv:value>
+		<sv:value>../editAsset</sv:value>
 	</sv:property>
 	<sv:property sv:name="icon" sv:type="String">
 		<sv:value>icon-has-variants</sv:value>
