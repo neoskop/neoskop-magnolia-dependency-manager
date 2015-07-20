@@ -1,5 +1,6 @@
 package de.neoskop.magnolia.dependencymanager.actions;
 
+import com.google.common.collect.Sets;
 import info.magnolia.i18nsystem.SimpleTranslator;
 import info.magnolia.ui.api.action.ActionExecutor;
 import info.magnolia.ui.api.context.UiContext;
@@ -13,7 +14,6 @@ import java.util.Set;
 
 import javax.inject.Inject;
 
-import com.mycila.inject.internal.guava.collect.Sets;
 import com.vaadin.data.Item;
 
 import de.neoskop.magnolia.dependencymanager.services.ContentDependencyService;
