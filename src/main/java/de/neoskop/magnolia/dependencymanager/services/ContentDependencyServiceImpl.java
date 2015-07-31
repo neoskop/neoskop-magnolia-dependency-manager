@@ -1,17 +1,29 @@
 package de.neoskop.magnolia.dependencymanager.services;
 
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import javax.inject.Inject;
+import javax.jcr.ItemNotFoundException;
+import javax.jcr.Node;
+import javax.jcr.NodeIterator;
+import javax.jcr.Property;
+import javax.jcr.PropertyIterator;
+import javax.jcr.PropertyType;
+import javax.jcr.RepositoryException;
+
 import com.google.common.collect.Sets;
+
 import de.neoskop.magnolia.dependencymanager.util.NodeHolder;
 import info.magnolia.cms.util.QueryUtil;
+import info.magnolia.dam.jcr.DamConstants;
 import info.magnolia.jcr.util.NodeTypes;
 import info.magnolia.repository.RepositoryConstants;
 import info.magnolia.ui.vaadin.integration.contentconnector.ContentConnector;
 import info.magnolia.ui.vaadin.integration.contentconnector.JcrContentConnector;
-
-import javax.inject.Inject;
-import javax.jcr.*;
-import java.util.*;
-import java.util.stream.Collectors;
 
 public class ContentDependencyServiceImpl implements ContentDependencyService {
 	private final JcrContentConnector contentConnector;
@@ -106,4 +118,63 @@ public class ContentDependencyServiceImpl implements ContentDependencyService {
 
 		throw new ItemNotFoundException();
 	}
+
+	@Override
+	public Set<NodeHolder> retrieveUnpublishedAssets(Node node, boolean includeSubpages) throws RepositoryException {
+		Set<NodeHolder> result = Sets.newHashSet();
+		Set<NodeHolder> allUnpublishedAssets = retrieveAllUnpublishedAssets();
+		
+		for (NodeHolder unpublishedAsset : allUnpublishedAssets) {			
+			if (containsUUID(node, unpublishedAsset.getNode().getIdentifier(), includeSubpages)) {
+				result.add(unpublishedAsset);
+			}
+		}
+		
+		return result;
+	}
+	
+	private Set<NodeHolder> retrieveAllUnpublishedAssets() throws RepositoryException {
+		Set<NodeHolder> result = Sets.newHashSet();
+		String query = "SELECT * FROM [mgnl:asset]";
+		NodeIterator nodes = QueryUtil.search(DamConstants.WORKSPACE, query);
+		
+		while (nodes.hasNext()) {
+			Node asset = nodes.nextNode();
+			Integer status = NodeTypes.Activatable.getActivationStatus(asset);
+			
+			if (status.equals(NodeTypes.Activatable.ACTIVATION_STATUS_MODIFIED) || 
+					status.equals(NodeTypes.Activatable.ACTIVATION_STATUS_NOT_ACTIVATED)) {
+				result.add(new NodeHolder(asset, false));				
+			}			
+		}
+		
+		return result;
+	}
+	
+	private boolean containsUUID(Node node, String uuid, boolean checkSubpages) throws RepositoryException {
+		PropertyIterator properties = node.getProperties();
+		while (properties.hasNext()) {			
+			Property property = properties.nextProperty();
+			if (property.getType() == PropertyType.STRING) {
+				String value = property.getString();
+				
+				if (value != null && value.contains(uuid)) {
+					return true;
+				}
+			}	
+		}
+		
+		NodeIterator nodes = node.getNodes();		
+		while (nodes.hasNext()) {
+			Node subNode = nodes.nextNode();
+			if (checkSubpages || !subNode.getPrimaryNodeType().getName().equals(NodeTypes.Page.NAME)) {
+				if (containsUUID(subNode, uuid, checkSubpages)) {
+					return true;
+				}
+			}
+		}
+		
+		return false;
+	}
+	
 }

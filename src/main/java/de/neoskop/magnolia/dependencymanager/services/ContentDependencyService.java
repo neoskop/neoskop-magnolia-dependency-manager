@@ -10,7 +10,7 @@ import java.util.Set;
 /**
  * Service to retrieve resources (pages and assets) that depend on other resources
  *
- * @author Arne Diekmann
+ * @author Arne Diekmann, Christian Binzer
  * @since 1.0.0
  */
 public interface ContentDependencyService {
@@ -41,4 +41,15 @@ public interface ContentDependencyService {
 	 * @throws RepositoryException when executing JCR-SQL query fails
 	 */
 	Set<NodeHolder> retrieveDependentPages(Node node) throws RepositoryException;
+	
+	/**
+	 * Retrieves all unpublished assets in the <code>node</code>.
+	 *
+	 * @param node the node to retrieve all unpublished assets from
+	 * @param includeSubpages if true you get the unpublished assets from the subpages  
+	 * @return a set of asset nodes (wrapped as {@link NodeHolder})
+	 * @throws RepositoryException when executing JCR-SQL query fails
+	 */
+	Set<NodeHolder> retrieveUnpublishedAssets(Node node, boolean includeSubpages) throws RepositoryException;
+
 }
