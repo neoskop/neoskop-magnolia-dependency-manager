@@ -1,10 +1,12 @@
 package de.neoskop.magnolia.dependencymanager.services;
 
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import javax.inject.Inject;
 import javax.jcr.ItemNotFoundException;
@@ -14,6 +16,9 @@ import javax.jcr.Property;
 import javax.jcr.PropertyIterator;
 import javax.jcr.PropertyType;
 import javax.jcr.RepositoryException;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.google.common.collect.Sets;
 
@@ -26,6 +31,9 @@ import info.magnolia.ui.vaadin.integration.contentconnector.ContentConnector;
 import info.magnolia.ui.vaadin.integration.contentconnector.JcrContentConnector;
 
 public class ContentDependencyServiceImpl implements ContentDependencyService {
+	
+	private static final Logger log = LoggerFactory.getLogger(ContentDependencyServiceImpl.class);
+	
 	private final JcrContentConnector contentConnector;
 
 	@Inject
@@ -120,12 +128,12 @@ public class ContentDependencyServiceImpl implements ContentDependencyService {
 	}
 
 	@Override
-	public Set<NodeHolder> retrieveUnpublishedAssets(Node node, boolean includeSubpages) throws RepositoryException {
-		Set<NodeHolder> result = Sets.newHashSet();
-		Set<NodeHolder> allUnpublishedAssets = retrieveAllUnpublishedAssets();
+	public Set<Node> retrieveUnpublishedAssets(Node node, boolean includeSubpages) throws RepositoryException {
+		Set<Node> result = Sets.newHashSet();
+		Set<Node> allUnpublishedAssets = retrieveAllUnpublishedAssets();
 		
-		for (NodeHolder unpublishedAsset : allUnpublishedAssets) {			
-			if (containsUUID(node, unpublishedAsset.getNode().getIdentifier(), includeSubpages)) {
+		for (Node unpublishedAsset : allUnpublishedAssets) {			
+			if (containsUUID(node, unpublishedAsset.getIdentifier(), includeSubpages)) {
 				result.add(unpublishedAsset);
 			}
 		}
@@ -133,19 +141,17 @@ public class ContentDependencyServiceImpl implements ContentDependencyService {
 		return result;
 	}
 	
-	private Set<NodeHolder> retrieveAllUnpublishedAssets() throws RepositoryException {
-		Set<NodeHolder> result = Sets.newHashSet();
+	private Set<Node> retrieveAllUnpublishedAssets() throws RepositoryException {
+		Set<Node> result = Sets.newHashSet();
 		String query = "SELECT * FROM [mgnl:asset]";
 		NodeIterator nodes = QueryUtil.search(DamConstants.WORKSPACE, query);
 		
 		while (nodes.hasNext()) {
 			Node asset = nodes.nextNode();
-			Integer status = NodeTypes.Activatable.getActivationStatus(asset);
 			
-			if (status.equals(NodeTypes.Activatable.ACTIVATION_STATUS_MODIFIED) || 
-					status.equals(NodeTypes.Activatable.ACTIVATION_STATUS_NOT_ACTIVATED)) {
-				result.add(new NodeHolder(asset, false));				
-			}			
+			if (!isPublished(asset)) {
+				result.add(asset);
+			}
 		}
 		
 		return result;
@@ -175,6 +181,93 @@ public class ContentDependencyServiceImpl implements ContentDependencyService {
 		}
 		
 		return false;
+	}
+	
+	private boolean isPublished(Node node) throws RepositoryException {
+		Integer status = NodeTypes.Activatable.getActivationStatus(node);
+		
+		if (status.equals(NodeTypes.Activatable.ACTIVATION_STATUS_MODIFIED) || 
+				status.equals(NodeTypes.Activatable.ACTIVATION_STATUS_NOT_ACTIVATED)) {
+			return false;				
+		}
+		
+		return true;
+	}
+
+	@Override
+	public Set<Node> retrieveUnpublishedParents(Iterable<Node> nodes) throws RepositoryException {		 
+		 Set<Node> unpublishedParents = Sets.newTreeSet(new Comparator<Node>() {
+
+			@Override
+			public int compare(Node node1, Node node2) {
+				try {
+					if (node1.getDepth() < node2.getDepth()) {
+						return -1;
+					} else if (node1.getDepth() > node2.getDepth()) {
+						return 1;
+					}
+				} catch (RepositoryException e) {
+					e.printStackTrace();
+				}
+				
+				return 0;
+			}
+
+		});
+
+		for (Node node : nodes) {
+			Set<Node> unpublishedParentsAsNodes = retrieveUnpublishedParents(node);
+			for (Node unpublishedParent: unpublishedParentsAsNodes) {
+				if (!containsNode(unpublishedParents.stream(), unpublishedParent)) {
+					unpublishedParents.add(unpublishedParent);
+				}
+			}
+		}
+		
+		return unpublishedParents;
+		
+	}
+
+	private boolean containsNode(Stream<Node> nodes, Node node) {
+		return nodes.filter(n -> nodeEquals(n, node))
+			.findFirst()
+			.isPresent();
+	}
+	
+	private boolean nodeEquals(Node node1, Node node2) {
+		try {
+			return node1.getIdentifier().equals(node2.getIdentifier());
+		} catch (RepositoryException e) {		
+			log.error("An error occurred on checking node equality", e);
+		}
+		
+		return false;
+	}
+	
+	private Set<Node> retrieveUnpublishedParents(Node asset) {
+		Set<Node> unpublishedParents = Sets.newHashSet();
+		
+		try {			
+			Node unpublishedParent = retrieveUnpublishedParent(asset);
+			while (unpublishedParent != null) {				
+				unpublishedParents.add(unpublishedParent);
+				unpublishedParent = retrieveUnpublishedParent(unpublishedParent);
+			}
+		} catch (ItemNotFoundException e) {				
+		} catch (RepositoryException e) {
+			log.error("An error occurred on retrieving unpublished parents", e);
+		}
+		
+		return unpublishedParents;
+	}
+
+	private Node retrieveUnpublishedParent(Node node) throws RepositoryException {
+		Node parent = node.getParent();
+		if (!parent.getPath().equals("/") && !isPublished(parent)) {
+			return parent;
+		}
+		
+		return null;
 	}
 	
 }

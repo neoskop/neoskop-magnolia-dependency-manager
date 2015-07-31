@@ -10,7 +10,6 @@ import javax.jcr.Node;
 import org.apache.commons.lang3.StringUtils;
 
 import de.neoskop.magnolia.dependencymanager.services.ContentDependencyService;
-import de.neoskop.magnolia.dependencymanager.util.NodeHolder;
 import info.magnolia.commands.CommandsManager;
 import info.magnolia.event.EventBus;
 import info.magnolia.i18nsystem.SimpleTranslator;
@@ -47,13 +46,13 @@ public class ActivationWithAssetsAction<D extends ActivationWithAssetsActionDefi
 	@Override
 	public void execute() throws ActionExecutionException {
 		try {
-			Set<NodeHolder> assets = contentDependencyService.retrieveUnpublishedAssets((Node) item.getJcrItem(),
+			Set<Node> assets = contentDependencyService.retrieveUnpublishedAssets((Node) item.getJcrItem(),
 					getDefinition().isRecursive());
 
 			if (assets.size() > 0) {
 				String bodyMessage = i18n.translate("pages.browser.actions.activationWithAssets.notifications.body");
 				String list = StringUtils.EMPTY;
-				for (NodeHolder asset : assets) {
+				for (Node asset : assets) {
 					list += "<li>" + asset.getPath() + "</li>";
 				}
 
@@ -69,14 +68,23 @@ public class ActivationWithAssetsAction<D extends ActivationWithAssetsActionDefi
 								try {
 									// Assets müssen noch mal geholt werden, da sonst die Sessions der Assets nicht mehr gueltig
 									// sind und Exceptions auftreten
-									Set<NodeHolder> assets = contentDependencyService.retrieveUnpublishedAssets(
+									Set<Node> assets = contentDependencyService.retrieveUnpublishedAssets(
 											(Node) item.getJcrItem(), getDefinition().isRecursive());
+									Set<Node> unpublishedAssetParents = contentDependencyService.retrieveUnpublishedParents(assets);
 									
-									for (NodeHolder asset : assets) {
-										setCurrentItem(new JcrNodeAdapter(asset.getNode()));
-										executeOnItem(new JcrNodeAdapter(asset.getNode()));
+									boolean recursive = getDefinition().isRecursive();
+									getDefinition().setRecursive(false);
+									for (Node unpublishedAssetParent : unpublishedAssetParents) {										
+										setCurrentItem(new JcrNodeAdapter(unpublishedAssetParent));
+										executeOnItem(new JcrNodeAdapter(unpublishedAssetParent));
+									}
+									
+									for (Node asset : assets) {
+										setCurrentItem(new JcrNodeAdapter(asset));
+										executeOnItem(new JcrNodeAdapter(asset));
 									}
 
+									getDefinition().setRecursive(recursive);
 									publishPage();
 								} catch (Exception e) {
 									openErrorNotification();

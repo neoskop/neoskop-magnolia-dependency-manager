@@ -1,11 +1,12 @@
 package de.neoskop.magnolia.dependencymanager.services;
 
-import de.neoskop.magnolia.dependencymanager.util.NodeHolder;
+import java.util.Map;
+import java.util.Set;
 
 import javax.jcr.Node;
 import javax.jcr.RepositoryException;
-import java.util.Map;
-import java.util.Set;
+
+import de.neoskop.magnolia.dependencymanager.util.NodeHolder;
 
 /**
  * Service to retrieve resources (pages and assets) that depend on other resources
@@ -47,9 +48,18 @@ public interface ContentDependencyService {
 	 *
 	 * @param node the node to retrieve all unpublished assets from
 	 * @param includeSubpages if true you get the unpublished assets from the subpages  
-	 * @return a set of asset nodes (wrapped as {@link NodeHolder})
+	 * @return a set of asset nodes
 	 * @throws RepositoryException when executing JCR-SQL query fails
 	 */
-	Set<NodeHolder> retrieveUnpublishedAssets(Node node, boolean includeSubpages) throws RepositoryException;
+	Set<Node> retrieveUnpublishedAssets(Node node, boolean includeSubpages) throws RepositoryException;
+	
+	/**
+	 * Retrieves all unpublished parents for the <code>nodes</code>.
+	 *
+	 * @param nodes the nodes to retrieve all unpublished parents
+	 * @return a set of nodes
+	 * @throws RepositoryException when executing JCR-SQL query fails
+	 */
+	Set<Node> retrieveUnpublishedParents(Iterable<Node> nodes) throws RepositoryException;
 
 }
