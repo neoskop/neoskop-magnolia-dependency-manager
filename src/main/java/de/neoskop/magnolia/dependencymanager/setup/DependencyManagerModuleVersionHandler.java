@@ -1,14 +1,10 @@
 package de.neoskop.magnolia.dependencymanager.setup;
 
 import info.magnolia.module.DefaultModuleVersionHandler;
-import info.magnolia.module.InstallContext;
-import info.magnolia.module.delta.Delta;
-import info.magnolia.module.delta.DeltaBuilder;
 import info.magnolia.module.delta.ModuleBootstrapTask;
 import info.magnolia.module.delta.Task;
 import info.magnolia.module.model.Version;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
