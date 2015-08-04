@@ -39,7 +39,7 @@ Um eine neue Version des Moduls auf [unserem Nexus][2] als Snapshot oder Release
 Ein Snapshot kann mit dem Maven-Goal `deploy` auf den Nexus gespeichert werden.
 
 
-Eine Release-Version des Moduls kann mit dem [Maven Release Plug-In][3] auf dem Nexus veröffentlicht werden. Dazu müssen die folgenden beiden Maven-Befehler abgesetzt werden:
+Eine Release-Version des Moduls kann mit dem [Maven Release Plug-In][3] auf dem Nexus veröffentlicht werden. Dazu müssen die folgenden beiden Maven-Befehle abgesetzt werden:
 
 ```bash
 mvn release:prepare
