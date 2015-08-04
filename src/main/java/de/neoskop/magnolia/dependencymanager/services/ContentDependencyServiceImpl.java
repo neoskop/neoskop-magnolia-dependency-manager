@@ -16,7 +16,9 @@ import javax.jcr.Property;
 import javax.jcr.PropertyIterator;
 import javax.jcr.PropertyType;
 import javax.jcr.RepositoryException;
+import javax.jcr.Value;
 
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -162,7 +164,19 @@ public class ContentDependencyServiceImpl implements ContentDependencyService {
 		while (properties.hasNext()) {			
 			Property property = properties.nextProperty();
 			if (property.getType() == PropertyType.STRING) {
-				String value = property.getString();
+				String value = null;
+				if (property.isMultiple()) {
+					value = StringUtils.EMPTY;
+					Value[] values = property.getValues();
+					
+					for (Value v : values) {
+						if (v.getType() == PropertyType.STRING) {
+							value += v.getString() + " ";
+						}
+					}
+				} else {
+					value = property.getString();
+				}
 				
 				if (value != null && value.contains(uuid)) {
 					return true;

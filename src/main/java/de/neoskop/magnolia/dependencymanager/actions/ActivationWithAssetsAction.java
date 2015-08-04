@@ -8,6 +8,8 @@ import javax.inject.Named;
 import javax.jcr.Node;
 
 import org.apache.commons.lang3.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import de.neoskop.magnolia.dependencymanager.services.ContentDependencyService;
 import info.magnolia.commands.CommandsManager;
@@ -25,6 +27,8 @@ import info.magnolia.ui.vaadin.overlay.MessageStyleTypeEnum;
 
 public class ActivationWithAssetsAction<D extends ActivationWithAssetsActionDefinition> extends ActivationAction<D> {
 
+	private static final Logger log = LoggerFactory.getLogger(ActivationWithAssetsAction.class);
+	
 	private JcrItemAdapter item;
 	private final UiContext uiContext;
 	private ContentDependencyService contentDependencyService;
@@ -87,6 +91,7 @@ public class ActivationWithAssetsAction<D extends ActivationWithAssetsActionDefi
 									getDefinition().setRecursive(recursive);
 									publishPage();
 								} catch (Exception e) {
+									log.error("An error occurred on publishing content", e);
 									openErrorNotification();
 								}
 							}
@@ -99,6 +104,7 @@ public class ActivationWithAssetsAction<D extends ActivationWithAssetsActionDefi
 				publishPage();
 			}
 		} catch (Exception ex) {
+			log.error("An error occurred on publishing content", ex);
 			openErrorNotification();
 		}
 	}
