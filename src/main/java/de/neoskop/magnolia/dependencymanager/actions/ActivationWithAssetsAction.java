@@ -28,7 +28,7 @@ import info.magnolia.ui.vaadin.overlay.MessageStyleTypeEnum;
 public class ActivationWithAssetsAction<D extends ActivationWithAssetsActionDefinition> extends ActivationAction<D> {
 
 	private static final Logger log = LoggerFactory.getLogger(ActivationWithAssetsAction.class);
-	
+
 	private JcrItemAdapter item;
 	private final UiContext uiContext;
 	private ContentDependencyService contentDependencyService;
@@ -70,19 +70,21 @@ public class ActivationWithAssetsAction<D extends ActivationWithAssetsActionDefi
 							@Override
 							public void onSuccess() {
 								try {
-									// Assets müssen noch mal geholt werden, da sonst die Sessions der Assets nicht mehr gueltig
-									// sind und Exceptions auftreten
+									// Assets müssen noch mal geholt werden, da
+									// sonst die Sessions der Assets nicht mehr
+									// gueltig sind und Exceptions auftreten
 									Set<Node> assets = contentDependencyService.retrieveUnpublishedAssets(
 											(Node) item.getJcrItem(), getDefinition().isRecursive());
-									Set<Node> unpublishedAssetParents = contentDependencyService.retrieveUnpublishedParents(assets);
-									
+									Set<Node> unpublishedAssetParents = contentDependencyService
+											.retrieveUnpublishedParents(assets);
+
 									boolean recursive = getDefinition().isRecursive();
 									getDefinition().setRecursive(false);
-									for (Node unpublishedAssetParent : unpublishedAssetParents) {										
+									for (Node unpublishedAssetParent : unpublishedAssetParents) {
 										setCurrentItem(new JcrNodeAdapter(unpublishedAssetParent));
 										executeOnItem(new JcrNodeAdapter(unpublishedAssetParent));
 									}
-									
+
 									for (Node asset : assets) {
 										setCurrentItem(new JcrNodeAdapter(asset));
 										executeOnItem(new JcrNodeAdapter(asset));
@@ -99,7 +101,7 @@ public class ActivationWithAssetsAction<D extends ActivationWithAssetsActionDefi
 							@Override
 							public void onCancel() {
 							}
-				});
+						});
 			} else {
 				publishPage();
 			}
