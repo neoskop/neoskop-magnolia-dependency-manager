@@ -1,18 +1,5 @@
 package de.neoskop.magnolia.dependencymanager.presenter;
 
-import info.magnolia.cms.beans.config.MIMEMapping;
-import info.magnolia.dam.api.Asset;
-import info.magnolia.dam.api.AssetProviderRegistry;
-import info.magnolia.dam.api.ItemKey;
-import info.magnolia.dam.jcr.JcrAsset;
-import info.magnolia.jcr.util.NodeTypes;
-import info.magnolia.ui.api.action.ActionExecutionException;
-import info.magnolia.ui.api.action.ActionExecutor;
-import info.magnolia.ui.api.location.LocationController;
-import info.magnolia.ui.contentapp.detail.DetailLocation;
-import info.magnolia.ui.contentapp.detail.DetailView;
-import info.magnolia.ui.vaadin.integration.jcr.JcrNodeAdapter;
-
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -28,6 +15,19 @@ import com.google.common.collect.Lists;
 import de.neoskop.magnolia.dependencymanager.services.OrphanedAssetsService;
 import de.neoskop.magnolia.dependencymanager.util.AssetHolder;
 import de.neoskop.magnolia.dependencymanager.views.OrphanedAssetsView;
+import info.magnolia.cms.beans.config.MIMEMapping;
+import info.magnolia.dam.api.Asset;
+import info.magnolia.dam.api.AssetProvider.AssetNotFoundException;
+import info.magnolia.dam.api.AssetProviderRegistry;
+import info.magnolia.dam.api.ItemKey;
+import info.magnolia.dam.jcr.JcrAsset;
+import info.magnolia.jcr.util.NodeTypes;
+import info.magnolia.ui.api.action.ActionExecutionException;
+import info.magnolia.ui.api.action.ActionExecutor;
+import info.magnolia.ui.api.location.LocationController;
+import info.magnolia.ui.contentapp.detail.DetailLocation;
+import info.magnolia.ui.contentapp.detail.DetailView;
+import info.magnolia.ui.vaadin.integration.jcr.JcrNodeAdapter;
 
 public class OrphanedAssetsPresenter implements OrphanedAssetsView.Listener {
 	private final AssetProviderRegistry assetProviderRegistry;
@@ -108,28 +108,32 @@ public class OrphanedAssetsPresenter implements OrphanedAssetsView.Listener {
 
 	@Override
 	public String getIcon(ItemKey itemKey) {
-		Asset asset = assetProviderRegistry.getProviderFor(itemKey).getAsset(itemKey);
-		String mimeType = asset.getMimeType();
-		String icon = MIMEMapping.DEFAULT_ICON_STYLE;
+		try {
+			Asset asset = assetProviderRegistry.getProviderFor(itemKey).getAsset(itemKey);
+			String mimeType = asset.getMimeType();
+			String icon = MIMEMapping.DEFAULT_ICON_STYLE;
 
-		if (asset instanceof JcrAsset) {
-			try {
-				Node node = ((JcrAsset) asset).getNode();
+			if (asset instanceof JcrAsset) {
+				try {
+					Node node = ((JcrAsset) asset).getNode();
 
-				if (node.isNodeType(NodeTypes.Deleted.NAME)) {
-					return "icon-trash";
+					if (node.isNodeType(NodeTypes.Deleted.NAME)) {
+						return "icon-trash";
+					}
+
+				} catch (RepositoryException e) {
+					return icon;
 				}
-
-			} catch (RepositoryException e) {
-				return icon;
 			}
-		}
 
-		if (!StringUtils.isBlank(mimeType)) {
-			icon = MIMEMapping.getMIMETypeIconStyle(mimeType);
-		}
+			if (!StringUtils.isBlank(mimeType)) {
+				icon = MIMEMapping.getMIMETypeIconStyle(mimeType);
+			}
 
-		return icon;
+			return icon;
+		} catch (AssetNotFoundException e) {
+			return "icon-trash";
+		}
 	}
 
 	@Override
