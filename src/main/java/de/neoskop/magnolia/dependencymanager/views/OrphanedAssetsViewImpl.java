@@ -10,6 +10,8 @@ import java.util.stream.Collectors;
 
 import javax.inject.Inject;
 
+import org.apache.commons.io.FileUtils;
+
 import com.vaadin.data.Item;
 import com.vaadin.server.Page;
 import com.vaadin.server.Page.Styles;
@@ -36,6 +38,7 @@ public class OrphanedAssetsViewImpl implements OrphanedAssetsView, Serializable 
 	private static final String PATH_PROPERTY = "path";
 	private static final String MIME_TYPE_PROPERTY = "mimetype";
 	private static final String LAST_MODIFICATION_PROPERTY = "lastmod";
+	private static final String FILESIZE_PROPERTY = "filesize";
 	private final CssLayout searchBox = new CssLayout();
 	private Listener listener;
 	private HorizontalLayout layout = new HorizontalLayout();
@@ -55,15 +58,19 @@ public class OrphanedAssetsViewImpl implements OrphanedAssetsView, Serializable 
 		this.i18n = i18n;
 
 		table.addContainerProperty(PATH_PROPERTY, Label.class, null);
-		table.setColumnExpandRatio(PATH_PROPERTY, 0.75f);
+		table.setColumnExpandRatio(PATH_PROPERTY, 0.70f);
 		table.setColumnHeader(PATH_PROPERTY, i18n.translate("orphanedassets.app.headers.path"));
 
 		table.addContainerProperty(MIME_TYPE_PROPERTY, String.class, null);
 		table.setColumnExpandRatio(MIME_TYPE_PROPERTY, 0.10f);
 		table.setColumnHeader(MIME_TYPE_PROPERTY, i18n.translate("orphanedassets.app.headers.mimetype"));
 
+		table.addContainerProperty(FILESIZE_PROPERTY, String.class, null);
+		table.setColumnExpandRatio(FILESIZE_PROPERTY, 0.10f);
+		table.setColumnHeader(FILESIZE_PROPERTY, i18n.translate("orphanedassets.app.headers.filesize"));
+
 		table.addContainerProperty(LAST_MODIFICATION_PROPERTY, Date.class, null);
-		table.setColumnExpandRatio(LAST_MODIFICATION_PROPERTY, 0.15f);
+		table.setColumnExpandRatio(LAST_MODIFICATION_PROPERTY, 0.10f);
 		table.setColumnHeader(LAST_MODIFICATION_PROPERTY, i18n.translate("orphanedassets.app.headers.lastmod"));
 
 		table.setSortContainerPropertyId(PATH_PROPERTY);
@@ -235,6 +242,7 @@ public class OrphanedAssetsViewImpl implements OrphanedAssetsView, Serializable 
 			pathLabel.setData(a.getItemKey());
 			newRow.getItemProperty(PATH_PROPERTY).setValue(pathLabel);
 			newRow.getItemProperty(MIME_TYPE_PROPERTY).setValue(a.getMimeType());
+			newRow.getItemProperty(FILESIZE_PROPERTY).setValue(FileUtils.byteCountToDisplaySize(a.getFileSize()));
 			newRow.getItemProperty(LAST_MODIFICATION_PROPERTY).setValue(a.getLastModified().getTime());
 		});
 	}
