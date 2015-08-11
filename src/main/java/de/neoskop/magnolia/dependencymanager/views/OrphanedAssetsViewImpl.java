@@ -1,13 +1,5 @@
 package de.neoskop.magnolia.dependencymanager.views;
 
-import info.magnolia.dam.api.Asset;
-import info.magnolia.dam.api.ItemKey;
-import info.magnolia.i18nsystem.SimpleTranslator;
-import info.magnolia.ui.vaadin.actionbar.Actionbar;
-import info.magnolia.ui.vaadin.grid.MagnoliaTable;
-import info.magnolia.ui.vaadin.gwt.client.actionbar.shared.ActionbarItem;
-import info.magnolia.ui.vaadin.icon.Icon;
-
 import java.io.Serializable;
 import java.util.Collections;
 import java.util.Date;
@@ -31,10 +23,17 @@ import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.VerticalLayout;
 
+import info.magnolia.dam.api.Asset;
+import info.magnolia.dam.api.ItemKey;
+import info.magnolia.i18nsystem.SimpleTranslator;
+import info.magnolia.ui.vaadin.actionbar.Actionbar;
+import info.magnolia.ui.vaadin.grid.MagnoliaTable;
+import info.magnolia.ui.vaadin.gwt.client.actionbar.shared.ActionbarItem;
+import info.magnolia.ui.vaadin.icon.Icon;
+
 public class OrphanedAssetsViewImpl implements OrphanedAssetsView, Serializable {
 	private static final long serialVersionUID = 1959126258247933086L;
 	private static final String PATH_PROPERTY = "path";
-	private static final String ASSET_NAME_PROPERTY = "assetname";
 	private static final String MIME_TYPE_PROPERTY = "mimetype";
 	private static final String LAST_MODIFICATION_PROPERTY = "lastmod";
 	private final CssLayout searchBox = new CssLayout();
@@ -55,20 +54,16 @@ public class OrphanedAssetsViewImpl implements OrphanedAssetsView, Serializable 
 	public OrphanedAssetsViewImpl(SimpleTranslator i18n) {
 		this.i18n = i18n;
 
-		table.addContainerProperty(ASSET_NAME_PROPERTY, String.class, null);
-		table.setColumnExpandRatio(ASSET_NAME_PROPERTY, 1);
-		table.setColumnHeader(ASSET_NAME_PROPERTY, i18n.translate("orphanedassets.app.headers.assetname"));
-
 		table.addContainerProperty(PATH_PROPERTY, Label.class, null);
-		table.setColumnExpandRatio(PATH_PROPERTY, 1);
+		table.setColumnExpandRatio(PATH_PROPERTY, 0.75f);
 		table.setColumnHeader(PATH_PROPERTY, i18n.translate("orphanedassets.app.headers.path"));
 
 		table.addContainerProperty(MIME_TYPE_PROPERTY, String.class, null);
-		table.setColumnExpandRatio(MIME_TYPE_PROPERTY, 1);
+		table.setColumnExpandRatio(MIME_TYPE_PROPERTY, 0.10f);
 		table.setColumnHeader(MIME_TYPE_PROPERTY, i18n.translate("orphanedassets.app.headers.mimetype"));
 
 		table.addContainerProperty(LAST_MODIFICATION_PROPERTY, Date.class, null);
-		table.setColumnExpandRatio(LAST_MODIFICATION_PROPERTY, 1);
+		table.setColumnExpandRatio(LAST_MODIFICATION_PROPERTY, 0.15f);
 		table.setColumnHeader(LAST_MODIFICATION_PROPERTY, i18n.translate("orphanedassets.app.headers.lastmod"));
 
 		table.setSortContainerPropertyId(PATH_PROPERTY);
@@ -130,8 +125,9 @@ public class OrphanedAssetsViewImpl implements OrphanedAssetsView, Serializable 
 				"icon-rotate-image-cw", "main"), "main");
 		actionBar.addAction(new ActionbarItem("remove", i18n.translate("orphanedassets.app.actions.remove"),
 				"icon-delete", "remove"), "main");
-		actionBar.addAction(new ActionbarItem("edit", i18n.translate("orphanedassets.app.actions.edit"), "icon-edit",
-				"asset"), "main");
+		actionBar.addAction(
+				new ActionbarItem("edit", i18n.translate("orphanedassets.app.actions.edit"), "icon-edit", "asset"),
+				"main");
 		actionBar.setActionEnabled("remove", false);
 		actionBar.setActionEnabled("edit", false);
 
@@ -186,10 +182,9 @@ public class OrphanedAssetsViewImpl implements OrphanedAssetsView, Serializable 
 					items.add(value);
 				}
 
-				Set<ItemKey> assetKeys = items
-						.stream()
-						.map(i -> (ItemKey) ((Label) table.getItem(i).getItemProperty(PATH_PROPERTY).getValue())
-								.getData()).collect(Collectors.toSet());
+				Set<ItemKey> assetKeys = items.stream().map(
+						i -> (ItemKey) ((Label) table.getItem(i).getItemProperty(PATH_PROPERTY).getValue()).getData())
+						.collect(Collectors.toSet());
 				listener.onItemSelection(assetKeys);
 				actionBar.setActionEnabled("remove", !items.isEmpty());
 				actionBar.setActionEnabled("edit", items.size() == 1);
@@ -198,17 +193,17 @@ public class OrphanedAssetsViewImpl implements OrphanedAssetsView, Serializable 
 
 		actionBar.addActionTriggerListener(event -> {
 			switch (event.getActionName()) {
-				case "main:refresh":
-					listener.onRefresh();
-					break;
+			case "main:refresh":
+				listener.onRefresh();
+				break;
 
-				case "main:remove":
-					listener.onMarkDelete();
-					break;
+			case "main:remove":
+				listener.onMarkDelete();
+				break;
 
-				case "main:edit":
-					listener.onEdit();
-					break;
+			case "main:edit":
+				listener.onEdit();
+				break;
 			}
 		});
 
@@ -236,10 +231,9 @@ public class OrphanedAssetsViewImpl implements OrphanedAssetsView, Serializable 
 		retrieveOrphanedAssets.stream().forEach(a -> {
 			Object newItemId = table.addItem();
 			Item newRow = table.getItem(newItemId);
-			Label newLabel = new Label(a.getPath());
-			newLabel.setData(a.getItemKey());
-			newRow.getItemProperty(PATH_PROPERTY).setValue(newLabel);
-			newRow.getItemProperty(ASSET_NAME_PROPERTY).setValue(a.getName());
+			Label pathLabel = new Label(a.getPath());
+			pathLabel.setData(a.getItemKey());
+			newRow.getItemProperty(PATH_PROPERTY).setValue(pathLabel);
 			newRow.getItemProperty(MIME_TYPE_PROPERTY).setValue(a.getMimeType());
 			newRow.getItemProperty(LAST_MODIFICATION_PROPERTY).setValue(a.getLastModified().getTime());
 		});
