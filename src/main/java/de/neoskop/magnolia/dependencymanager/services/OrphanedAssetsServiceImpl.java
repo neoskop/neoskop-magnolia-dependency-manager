@@ -47,7 +47,9 @@ public class OrphanedAssetsServiceImpl implements OrphanedAssetsService {
 		if (StringUtils.isNotBlank(filter)) {
 			try {
 				final Pattern filterPattern = Pattern.compile(".*" + filter + ".*", Pattern.CASE_INSENSITIVE);
-				assets = assets.stream().filter(a -> filterPattern.matcher(a.getAsset().getPath()).matches())
+				assets = assets
+						.stream().filter(a -> filterPattern
+								.matcher(a.getAsset().getPath() + " " + a.getAsset().getMimeType()).matches())
 						.collect(Collectors.toSet());
 			} catch (PatternSyntaxException e) {
 				return Sets.newHashSet();
