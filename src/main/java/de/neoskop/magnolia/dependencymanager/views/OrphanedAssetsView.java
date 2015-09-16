@@ -1,11 +1,11 @@
 package de.neoskop.magnolia.dependencymanager.views;
 
+import java.util.List;
+import java.util.Set;
+
 import info.magnolia.dam.api.Asset;
 import info.magnolia.dam.api.ItemKey;
 import info.magnolia.ui.api.view.View;
-
-import java.util.List;
-import java.util.Set;
 
 public interface OrphanedAssetsView extends View {
 
@@ -25,5 +25,7 @@ public interface OrphanedAssetsView extends View {
 		void onMarkDelete();
 
 		void onEdit();
+
+		void onPublishDeletion();
 	}
 }

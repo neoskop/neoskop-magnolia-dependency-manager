@@ -1,14 +1,19 @@
 package de.neoskop.magnolia.dependencymanager.views;
 
 import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
+import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 import javax.inject.Inject;
+import javax.jcr.Node;
+import javax.jcr.RepositoryException;
+import javax.jcr.Session;
 
 import org.apache.commons.io.FileUtils;
 
@@ -25,9 +30,12 @@ import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.VerticalLayout;
 
+import info.magnolia.context.MgnlContext;
 import info.magnolia.dam.api.Asset;
 import info.magnolia.dam.api.ItemKey;
+import info.magnolia.dam.jcr.DamConstants;
 import info.magnolia.i18nsystem.SimpleTranslator;
+import info.magnolia.jcr.util.PropertyUtil;
 import info.magnolia.ui.vaadin.actionbar.Actionbar;
 import info.magnolia.ui.vaadin.grid.MagnoliaTable;
 import info.magnolia.ui.vaadin.gwt.client.actionbar.shared.ActionbarItem;
@@ -133,10 +141,15 @@ public class OrphanedAssetsViewImpl implements OrphanedAssetsView, Serializable 
 		actionBar.addAction(new ActionbarItem("remove", i18n.translate("orphanedassets.app.actions.remove"),
 				"icon-delete", "remove"), "main");
 		actionBar.addAction(
+				new ActionbarItem("publishDeletion", i18n.translate("orphanedassets.app.actions.publishDeletion"),
+						"icon-publish", "remove"),
+				"main");
+		actionBar.addAction(
 				new ActionbarItem("edit", i18n.translate("orphanedassets.app.actions.edit"), "icon-edit", "asset"),
 				"main");
 		actionBar.setActionEnabled("remove", false);
 		actionBar.setActionEnabled("edit", false);
+		actionBar.setActionEnabled("publishDeletion", false);
 
 		actionBarWrapper.setHeight(100, Unit.PERCENTAGE);
 		actionBarWrapper.addStyleName("actionbar");
@@ -174,6 +187,7 @@ public class OrphanedAssetsViewImpl implements OrphanedAssetsView, Serializable 
 	}
 
 	private void bindHandlers() {
+
 		table.addValueChangeListener(event -> {
 			Object value = event.getProperty().getValue();
 
@@ -193,8 +207,20 @@ public class OrphanedAssetsViewImpl implements OrphanedAssetsView, Serializable 
 						i -> (ItemKey) ((Label) table.getItem(i).getItemProperty(PATH_PROPERTY).getValue()).getData())
 						.collect(Collectors.toSet());
 				listener.onItemSelection(assetKeys);
-				actionBar.setActionEnabled("remove", !items.isEmpty());
+
+				List<String> nodePaths = new ArrayList<>();
+				Iterator<Object> iterator = items.iterator();
+				while (iterator.hasNext()) {
+					Item tableItem = table.getItem(iterator.next());
+					nodePaths.add(((Label) tableItem.getItemProperty("path").getValue()).getValue());
+				}
+
+				boolean isOneNodeMarkedAsDeleted = isOneNodeMarkedAsDeleted(nodePaths);
+				boolean isOneNodeNotMarkedAsDeleted = isOneNodeNotMarkedAsDeleted(nodePaths);
+
+				actionBar.setActionEnabled("remove", !items.isEmpty() && isOneNodeNotMarkedAsDeleted);
 				actionBar.setActionEnabled("edit", items.size() == 1);
+				actionBar.setActionEnabled("publishDeletion", !items.isEmpty() && isOneNodeMarkedAsDeleted);
 			}
 		});
 
@@ -211,14 +237,55 @@ public class OrphanedAssetsViewImpl implements OrphanedAssetsView, Serializable 
 			case "main:edit":
 				listener.onEdit();
 				break;
+
+			case "main:publishDeletion":
+				listener.onPublishDeletion();
+				break;
 			}
 		});
 
-		table.addItemClickListener(e -> {
+		table.addItemClickListener(e ->
+
+		{
 			if (e.isDoubleClick()) {
 				listener.onEdit();
 			}
 		});
+
+	}
+
+	private boolean isOneNodeNotMarkedAsDeleted(List<String> nodePaths) {
+		return nodePaths.stream().filter(path -> isNodeNotMarkedAsDeleted(path)).findFirst().isPresent();
+	}
+
+	private boolean isNodeNotMarkedAsDeleted(String nodePath) {
+		if (nodePath != null) {
+			try {
+				Session session = MgnlContext.getInstance().getJCRSession(DamConstants.WORKSPACE);
+				Node node = session.getNode(nodePath);
+				return PropertyUtil.getDate(node, "mgnl:deleted") == null;
+			} catch (RepositoryException e) {
+			}
+		}
+
+		return false;
+	}
+
+	private boolean isOneNodeMarkedAsDeleted(List<String> nodePaths) {
+		return nodePaths.stream().filter(path -> isNodeMarkedAsDeleted(path)).findFirst().isPresent();
+	}
+
+	private boolean isNodeMarkedAsDeleted(String nodePath) {
+		if (nodePath != null) {
+			try {
+				Session session = MgnlContext.getInstance().getJCRSession(DamConstants.WORKSPACE);
+				Node node = session.getNode(nodePath);
+				return PropertyUtil.getDate(node, "mgnl:deleted") != null;
+			} catch (RepositoryException e) {
+			}
+		}
+
+		return false;
 	}
 
 	@Override
