@@ -1,5 +1,6 @@
 package de.neoskop.magnolia.dependencymanager.views;
 
+import com.google.common.collect.Sets;
 import info.magnolia.i18nsystem.SimpleTranslator;
 import info.magnolia.ui.vaadin.grid.MagnoliaTable;
 
@@ -9,7 +10,6 @@ import java.util.Set;
 import javax.inject.Inject;
 import javax.jcr.RepositoryException;
 
-import com.mycila.inject.internal.guava.collect.Sets;
 import com.vaadin.data.Item;
 import com.vaadin.server.Sizeable.Unit;
 import com.vaadin.ui.CheckBox;
