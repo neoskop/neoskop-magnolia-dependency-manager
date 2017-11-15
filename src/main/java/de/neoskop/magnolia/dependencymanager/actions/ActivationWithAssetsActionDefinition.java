@@ -4,8 +4,7 @@ import info.magnolia.ui.framework.action.ActivationActionDefinition;
 
 public class ActivationWithAssetsActionDefinition extends ActivationActionDefinition {
 
-	public ActivationWithAssetsActionDefinition() {
-        setImplementationClass(ActivationWithAssetsAction.class);
-    }
-	
+  public ActivationWithAssetsActionDefinition() {
+    setImplementationClass(ActivationWithAssetsAction.class);
+  }
 }

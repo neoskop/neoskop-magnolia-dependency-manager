@@ -1,31 +1,30 @@
 package de.neoskop.magnolia.dependencymanager.views;
 
-import java.util.List;
-import java.util.Set;
-
 import info.magnolia.dam.api.Asset;
 import info.magnolia.dam.api.ItemKey;
 import info.magnolia.ui.api.view.View;
+import java.util.List;
+import java.util.Set;
 
 public interface OrphanedAssetsView extends View {
 
-	void setListener(Listener listener);
+  void setListener(Listener listener);
 
-	void refresh(List<Asset> retrieveOrphanedAssets);
+  void refresh(List<Asset> retrieveOrphanedAssets);
 
-	interface Listener {
-		void onItemSelection(Set<ItemKey> assetUuids);
+  interface Listener {
+    void onItemSelection(Set<ItemKey> assetUuids);
 
-		void onRefresh();
+    void onRefresh();
 
-		String getIcon(ItemKey itemKey);
+    String getIcon(ItemKey itemKey);
 
-		void onSearch(String value);
+    void onSearch(String value);
 
-		void onMarkDelete();
+    void onMarkDelete();
 
-		void onEdit();
+    void onEdit();
 
-		void onPublishDeletion();
-	}
+    void onPublishDeletion();
+  }
 }
