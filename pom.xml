@@ -9,12 +9,12 @@
 
   <distributionManagement>
     <snapshotRepository>
-      <id>neoskop.nexus.deployment</id>
+      <id>neocentral</id>
       <name>Internal Snapshots</name>
       <url>https://nexus.neoskop.cloud/repository/snapshots/</url>
     </snapshotRepository>
     <repository>
-      <id>neoskop.nexus.deployment</id>
+      <id>neocentral</id>
       <name>Internal Releases</name>
       <url>https://nexus.neoskop.cloud/repository/releases/</url>
     </repository>
