@@ -12,6 +12,7 @@ import com.vaadin.ui.Label;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.VerticalLayout;
+import de.neoskop.magnolia.dependencymanager.domain.Filesize;
 import info.magnolia.context.MgnlContext;
 import info.magnolia.dam.api.Asset;
 import info.magnolia.dam.api.ItemKey;
@@ -35,7 +36,6 @@ import javax.inject.Inject;
 import javax.jcr.Node;
 import javax.jcr.RepositoryException;
 import javax.jcr.Session;
-import org.apache.commons.io.FileUtils;
 
 public class OrphanedAssetsViewImpl implements OrphanedAssetsView, Serializable {
   private static final long serialVersionUID = 1959126258247933086L;
@@ -70,7 +70,7 @@ public class OrphanedAssetsViewImpl implements OrphanedAssetsView, Serializable 
     table.setColumnHeader(
         MIME_TYPE_PROPERTY, i18n.translate("orphanedassets.app.headers.mimetype"));
 
-    table.addContainerProperty(FILESIZE_PROPERTY, String.class, null);
+    table.addContainerProperty(FILESIZE_PROPERTY, Filesize.class, null);
     table.setColumnExpandRatio(FILESIZE_PROPERTY, 0.10f);
     table.setColumnHeader(FILESIZE_PROPERTY, i18n.translate("orphanedassets.app.headers.filesize"));
 
@@ -332,9 +332,7 @@ public class OrphanedAssetsViewImpl implements OrphanedAssetsView, Serializable 
               pathLabel.setData(a.getItemKey());
               newRow.getItemProperty(PATH_PROPERTY).setValue(pathLabel);
               newRow.getItemProperty(MIME_TYPE_PROPERTY).setValue(a.getMimeType());
-              newRow
-                  .getItemProperty(FILESIZE_PROPERTY)
-                  .setValue(FileUtils.byteCountToDisplaySize(a.getFileSize()));
+              newRow.getItemProperty(FILESIZE_PROPERTY).setValue(new Filesize(a.getFileSize()));
               newRow
                   .getItemProperty(LAST_MODIFICATION_PROPERTY)
                   .setValue(a.getLastModified().getTime());
