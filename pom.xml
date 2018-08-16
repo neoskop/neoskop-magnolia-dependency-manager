@@ -3,7 +3,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>de.neoskop.magnolia</groupId>
   <artifactId>dependency-manager</artifactId>
-  <version>1.5.2</version>
+  <version>1.5.3-SNAPSHOT</version>
   <packaging>jar</packaging>
   <name>Dependency Manager Neoskop Magnolia Module</name>
 
@@ -21,7 +21,7 @@
     <url>scm:git:git@bitbucket.org:neoskop/neoskop-magnolia-dependency-manager.git</url>
     <developerConnection>scm:git:git@bitbucket.org:neoskop/neoskop-magnolia-dependency-manager.git
     </developerConnection>
-    <tag>v1.5.2</tag>
+    <tag>HEAD</tag>
   </scm>
 
   <properties>
