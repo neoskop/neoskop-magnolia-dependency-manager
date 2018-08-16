@@ -28,6 +28,7 @@ import org.apache.commons.lang3.StringUtils;
 public class OrphanedAssetsServiceImpl implements OrphanedAssetsService {
   private final AssetProviderRegistry assetProviderRegistry;
   private List<String> orphanedAssetFilters;
+  private List<String> additionalAssetRepositories;
 
   @Inject
   public OrphanedAssetsServiceImpl(
@@ -35,6 +36,7 @@ public class OrphanedAssetsServiceImpl implements OrphanedAssetsService {
       DependencyManagerModule dependencyManagerModule) {
     this.assetProviderRegistry = assetProviderRegistry;
     this.orphanedAssetFilters = dependencyManagerModule.getOrphanedAssetFilters();
+    this.additionalAssetRepositories = dependencyManagerModule.getAdditionalAssetRepositories();
   }
 
   @Override
@@ -107,8 +109,23 @@ public class OrphanedAssetsServiceImpl implements OrphanedAssetsService {
       String query = "SELECT * FROM [nt:base] AS node WHERE CONTAINS(node.*, '" + uuid + "')";
       NodeIterator nodes =
           QueryUtil.search(RepositoryConstants.WEBSITE, query, "JCR-SQL2", "nt:base");
+      boolean removeAsset = false;
 
       if (nodes.hasNext()) {
+        removeAsset = true;
+      }
+
+      if (additionalAssetRepositories != null && additionalAssetRepositories.size() > 0) {
+        for (String additionalRepo : additionalAssetRepositories) {
+          NodeIterator additionalNodes =
+              QueryUtil.search(additionalRepo, query, "JCR-SQL2", "nt:base");
+          if (additionalNodes.hasNext()) {
+            removeAsset = true;
+          }
+        }
+      }
+
+      if (removeAsset) {
         iterator.remove();
       }
     }

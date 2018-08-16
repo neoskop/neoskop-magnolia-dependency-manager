@@ -11,6 +11,7 @@ import java.util.List;
 public class DependencyManagerModule {
 
   private List<String> orphanedAssetFilters;
+  private List<String> additionalAssetRepositories;
 
   public List<String> getOrphanedAssetFilters() {
     return orphanedAssetFilters;
@@ -18,5 +19,13 @@ public class DependencyManagerModule {
 
   public void setOrphanedAssetFilters(List<String> orphanedAssetFilters) {
     this.orphanedAssetFilters = orphanedAssetFilters;
+  }
+
+  public List<String> getAdditionalAssetRepositories() {
+    return additionalAssetRepositories;
+  }
+
+  public void setAdditionalAssetRepositories(List<String> additionalAssetRepositories) {
+    this.additionalAssetRepositories = additionalAssetRepositories;
   }
 }
