@@ -3,18 +3,10 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>de.neoskop.magnolia</groupId>
   <artifactId>dependency-manager</artifactId>
-  <version>1.5.3-SNAPSHOT</version>
+  <version>1.5.3</version>
   <packaging>jar</packaging>
   <name>Dependency Manager Neoskop Magnolia Module</name>
-
-  <distributionManagement>
-    <repository>
-      <id>bintray-neoskop-magnolia-modules</id>
-      <name>neoskop-magnolia-modules</name>
-      <url>https://api.bintray.com/maven/neoskop/magnolia-modules/dependency-manager/;publish=1</url>
-    </repository>
-  </distributionManagement>
-
+  
   <scm>
     <connection>scm:git:git@bitbucket.org:neoskop/neoskop-magnolia-dependency-manager.git
     </connection>

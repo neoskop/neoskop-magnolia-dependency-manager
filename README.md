@@ -1,4 +1,4 @@
-# README #
+# README
 
 Allgemeine Beschreibung vom Modul **Dependency Manager**.
 
@@ -9,43 +9,26 @@ Allgemeine Beschreibung vom Modul **Dependency Manager**.
 
 # Installation
 
-Das Modul muss in der `pom.xml` des Magnolia-Projektes als Abhängigkeit hinzugefügt werden:
+Als Repository muss [JitPack](https://jitpack.io/) in der `pom.xml` des Magnolia-Projektes hinzugefügt werden:
+
+```xml
+<repositories>
+	<repository>
+		<id>jitpack.io</id>
+		<url>https://jitpack.io</url>
+	</repository>
+</repositories>
+```
+
+Das Modul muss dann in der `pom.xml` des Magnolia-Projektes als Abhängigkeit hinzugefügt werden:
 
 ```xml
 <dependency>
-	<groupId>de.neoskop.magnolia</groupId>
+	<groupId>org.bitbucket.neoskop</groupId>
 	<artifactId>neoskop-magnolia-dependency-manager</artifactId>
-	<version>1.2.0</version>
+	<version>1.5.3</version>
 </dependency>
 ```
-
-# Veröffentlichung neuer Versionen
-
-Um eine neue Version des Moduls auf [unserem Nexus][2] als Snapshot oder Release zu hinterlegen, muss in der Maven-Konfigurations-Datei - unter Unix-Systemen in der Datei `~/.m2/settings.xml` - folgender Server-Eintrag hinzugefügt werden:
-
-```xml
-<settings>
-  <servers>
-    <server>
-      <id>neoskop.nexus.deployment</id>
-      <username>deployment</username>
-      <password>password</password>
-    </server>
-  </servers>
-</settings>
-```
-
-
-Ein Snapshot kann mit dem Maven-Goal `deploy` auf den Nexus gespeichert werden.
-
-
-Eine Release-Version des Moduls kann mit dem [Maven Release Plug-In][3] auf dem Nexus veröffentlicht werden. Dazu müssen die folgenden beiden Maven-Befehle abgesetzt werden:
-
-```bash
-mvn release:prepare
-mvn release:perform
-```
-
 
 [1]: https://www.magnolia-cms.com
 [2]: http://maven.neoskop.io
