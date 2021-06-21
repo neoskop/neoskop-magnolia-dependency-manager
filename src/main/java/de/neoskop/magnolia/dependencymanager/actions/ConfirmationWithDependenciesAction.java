@@ -1,7 +1,7 @@
 package de.neoskop.magnolia.dependencymanager.actions;
 
 import com.google.common.collect.Sets;
-import com.vaadin.data.Item;
+import com.vaadin.v7.data.Item;
 import de.neoskop.magnolia.dependencymanager.services.ContentDependencyService;
 import de.neoskop.magnolia.dependencymanager.util.NodeHolder;
 import info.magnolia.i18nsystem.SimpleTranslator;

@@ -4,8 +4,15 @@ Allgemeine Beschreibung vom Modul **Dependency Manager**.
 
 # Abhängigkeiten
 
+Bis Version 1.5.3:
+
 - [Magnolia CMS][1] >= 5.3.7
 - [Magnolia DAM Module][4] >= 2.0.4
+
+Ab Version 1.6.0:
+
+- [Magnolia CMS][1] >= 5.6.7
+- [Magnolia DAM Module][4] >= 2.3.2
 
 # Installation
 

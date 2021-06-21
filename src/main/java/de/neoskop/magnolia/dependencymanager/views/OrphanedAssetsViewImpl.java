@@ -1,17 +1,17 @@
 package de.neoskop.magnolia.dependencymanager.views;
 
-import com.vaadin.data.Item;
 import com.vaadin.server.Page;
 import com.vaadin.server.Page.Styles;
 import com.vaadin.server.Sizeable.Unit;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.Component;
 import com.vaadin.ui.CssLayout;
-import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Label;
-import com.vaadin.ui.Table;
-import com.vaadin.ui.TextField;
-import com.vaadin.ui.VerticalLayout;
+import com.vaadin.v7.data.Item;
+import com.vaadin.v7.ui.HorizontalLayout;
+import com.vaadin.v7.ui.Label;
+import com.vaadin.v7.ui.Table;
+import com.vaadin.v7.ui.TextField;
+import com.vaadin.v7.ui.VerticalLayout;
 import de.neoskop.magnolia.dependencymanager.domain.Filesize;
 import info.magnolia.context.MgnlContext;
 import info.magnolia.dam.api.Asset;
@@ -169,7 +169,6 @@ public class OrphanedAssetsViewImpl implements OrphanedAssetsView, Serializable 
     layout.setSizeFull();
     layout.setMargin(false);
     layout.setSpacing(true);
-    layout.setImmediate(true);
     layout.addComponent(workbench);
     layout.setExpandRatio(workbench, 1);
 
